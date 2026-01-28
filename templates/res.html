@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>弹幕数据分析大屏</title>
+
+    <!-- CSS -->
+    <link href="/static/assets/css/fonts/fontawesome/all.min.css" rel="stylesheet">
+    <link href="/static/assets/css/fonts/beid.css" rel="stylesheet">
+    <link href="/static/assets/css/main.css" rel="stylesheet">
+    <link href="/static/assets/css/styles.css" rel="stylesheet">
+
+    <script src="/static/js/echarts.min.js"></script>
+    <script src="/static/js/echarts-wordcloud.min.js"></script>
+    <script src="https://cdn.staticfile.org/vue/2.2.2/vue.min.js"></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0e27;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(0, 150, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(0, 212, 255, 0.1) 0%, transparent 50%);
+            color: #fff;
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .dashboard-container {
+            width: 100%;
+            padding: 15px;
+            position: relative;
+        }
+
+        /* 顶部标题栏 */
+        .dashboard-header {
+            text-align: center;
+            padding: 15px 30px;
+            margin-bottom: 15px;
+            background: rgba(0, 150, 255, 0.05);
+            border: 1px solid rgba(0, 150, 255, 0.2);
+            border-radius: 5px;
+        }
+
+        .dashboard-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #00d4ff;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+
+        /* 面板通用样式 */
+        .panel {
+            background: rgba(0, 150, 255, 0.03);
+            border: 1px solid rgba(0, 150, 255, 0.2);
+            border-radius: 5px;
+            padding: 15px;
+            position: relative;
+            height: 100%;
+        }
+
+        .panel-title {
+            font-size: 14px;
+            color: #00d4ff;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(0, 150, 255, 0.2);
+            display: flex;
+            align-items: center;
+        }
+
+        .panel-title::before {
+            content: '|';
+            margin-right: 8px;
+            color: #00d4ff;
+        }
+
+        /* 网格布局 */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .dashboard-grid-2col {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        /* 关键指标 */
+        .kpi-panel {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .kpi-label {
+            font-size: 14px;
+            color: #7dd3fc;
+            margin-bottom: 10px;
+        }
+
+        .kpi-value {
+            font-size: 36px;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+        }
+
+        .kpi-unit {
+            font-size: 18px;
+            color: #94a3b8;
+            margin-left: 5px;
+        }
+
+        /* 图表容器 */
+        .chart-container {
+            width: 100%;
+            height: 280px;
+        }
+
+        .chart-container-large {
+            height: 350px;
+        }
+
+        .chart-container-small {
+            height: 200px;
+        }
+
+        /* 环形图容器 */
+        .donut-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 200px;
+        }
+
+        .donut-chart {
+            width: 100%;
+            height: 180px;
+        }
+
+        /* 表格样式 */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .data-table th {
+            background: rgba(0, 150, 255, 0.1);
+            color: #00d4ff;
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid rgba(0, 150, 255, 0.2);
+        }
+
+        .data-table td {
+            padding: 8px;
+            color: #e2e8f0;
+            border-bottom: 1px solid rgba(0, 150, 255, 0.1);
+        }
+
+        .data-table tr:hover {
+            background: rgba(0, 150, 255, 0.05);
+        }
+
+        /* 加载状态 */
+        .loading {
+            text-align: center;
+            padding: 100px 20px;
+            font-size: 24px;
+            color: #00d4ff;
+        }
+
+        .loading::after {
+            content: '...';
+            animation: dots 1.5s steps(4, end) infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+
+        /* 响应式 */
+        @media (max-width: 1400px) {
+            .dashboard-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            .chart-container {
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="dashboard-container">
+            <!-- 顶部标题栏 -->
+            <div class="dashboard-header">
+                <h1 class="dashboard-title">数据分析大屏</h1>
+            </div>
+
+            <!-- 加载状态 -->
+            <div v-if="loading" class="loading">
+                正在分析数据
+            </div>
+
+            <!-- 数据展示 -->
+            <div v-else>
+                <!-- 第一行：横向柱状图 | 关键指标+环形图 | 柱状图+折线图 -->
+                <div class="dashboard-grid">
+                    <!-- 左侧：高频词汇横向柱状图 -->
+                    <div class="panel">
+                        <div class="panel-title">高频词汇分析</div>
+                        <div class="chart-container" id="topWordsChart"></div>
+                    </div>
+
+                    <!-- 中间：视频数据关联分析 -->
+                    <div class="panel">
+                        <div class="panel-title">播放量与互动数据关联分析</div>
+                        <div class="chart-container" id="videoCorrelationChart"></div>
+                    </div>
+
+                    <!-- 右侧：词性分析柱状图+情感趋势折线图 -->
+                    <div class="panel">
+                        <div class="panel-title">词性分布与情感趋势</div>
+                        <div class="chart-container" id="posTrendChart"></div>
+                    </div>
+                </div>
+
+                <!-- 第二行：词云图 | 弹幕列表表格 -->
+                <div class="dashboard-grid dashboard-grid-2col">
+                    <!-- 左侧：词云图 -->
+                    <div class="panel">
+                        <div class="panel-title">词云分析</div>
+                        <div class="chart-container-large" id="wordcloudChart"></div>
+                    </div>
+
+                    <!-- 右侧：弹幕列表表格 -->
+                    <div class="panel">
+                        <div class="panel-title">弹幕情感分析列表</div>
+                        <div style="max-height: 350px; overflow-y: auto;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>序号</th>
+                                        <th>弹幕内容</th>
+                                        <th>情感类型</th>
+                                        <th>情感值</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="(item, index) in paginatedDanmakuList" :key="index">
+                                        <td>{%verbatim %}{{ (danmakuCurrentPage - 1) * danmakuPageSize + index + 1 }}{% endverbatim %}</td>
+                                        <td style="max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                            {%verbatim %}{{ item.sentence }}{% endverbatim %}
+                                        </td>
+                                        <td>
+                                            <span :style="getSentimentStyle(item.status)">
+                                                {%verbatim %}{{ item.status }}{% endverbatim %}
+                                            </span>
+                                        </td>
+                                        <td>{%verbatim %}{{ item.sentiments.toFixed(4) }}{% endverbatim %}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <!-- 分页 -->
+                        <div style="margin-top: 15px; text-align: center; display: flex; justify-content: center; align-items: center; gap: 15px;">
+                            <button 
+                                @click="danmakuCurrentPage--" 
+                                :disabled="danmakuCurrentPage === 1"
+                                style="padding: 5px 15px; background: rgba(0, 150, 255, 0.2); border: 1px solid rgba(0, 150, 255, 0.3); color: #00d4ff; border-radius: 3px; cursor: pointer;"
+                            >
+                                上一页
+                            </button>
+                            <span style="color: #7dd3fc;">
+                                第 {%verbatim %}{{ danmakuCurrentPage }}{% endverbatim %} / {%verbatim %}{{ danmakuTotalPages }}{% endverbatim %} 页
+                            </span>
+                            <button 
+                                @click="danmakuCurrentPage++" 
+                                :disabled="danmakuCurrentPage === danmakuTotalPages"
+                                style="padding: 5px 15px; background: rgba(0, 150, 255, 0.2); border: 1px solid rgba(0, 150, 255, 0.3); color: #00d4ff; border-radius: 3px; cursor: pointer;"
+                            >
+                                下一页
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 第三行：情感分布饼图 | 关键词散点图 | 词性分析环形图 -->
+                <div class="dashboard-grid">
+                    <!-- 左侧：情感分布饼图 -->
+                    <div class="panel">
+                        <div class="panel-title">情感分布</div>
+                        <div class="chart-container" id="sentimentPieChart"></div>
+                    </div>
+
+                    <!-- 中间：视频数据分析 -->
+                    <div class="panel">
+                        <div class="panel-title">分区视频分布与播放量分析</div>
+                        <div class="chart-container" id="videoAnalysisChart"></div>
+                    </div>
+
+                    <!-- 右侧：词性分析环形图 -->
+                    <div class="panel">
+                        <div class="panel-title">词性分布</div>
+                        <div class="chart-container" id="posDonutChart"></div>
+                    </div>
+                </div>
+
+                <!-- 第四行：关键词情感分析 | UP主视频数据分析 -->
+                <div class="dashboard-grid dashboard-grid-2col">
+                    <!-- 左侧：关键词情感分析 -->
+                    <div class="panel">
+                        <div class="panel-title">关键词情感分析</div>
+                        <div class="chart-container" id="keywordSentimentChart"></div>
+                    </div>
+
+                    <!-- 右侧：视频数据关联分析 -->
+                    <div class="panel">
+                        <div class="panel-title">视频数据关联分析</div>
+                        <div class="chart-container" id="ownerAnalysisChart"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var vm = new Vue({
+            el: '#app',
+            data: {
+                loading: true,
+                analysisLoaded: false,  // 弹幕分析数据是否加载完成
+                videoAnalysisLoaded: false,  // 视频分析数据是否加载完成
+                textStats: {
+                    total_count: 0,
+                    total_chars: 0,
+                    avg_length: 0
+                },
+                sentimentStats: {
+                    positive_count: 0,
+                    negative_count: 0,
+                    neutral_count: 0,
+                    positive_rate: 0,
+                    negative_rate: 0,
+                    neutral_rate: 0
+                },
+                ciyunList: [],
+                cixingList: [],
+                keywordList: [],
+                topWords: [],
+                danmakuList: [],
+                danmakuCurrentPage: 1,
+                danmakuPageSize: 15,
+                videoAnalysis: {
+                    basic_stats: {},
+                    partition_distribution: [],
+                    owner_analysis: [],
+                    interaction_stats: {},
+                    rank_analysis: {},
+                    top_rankings: {},
+                    correlation_data: [],
+                    score_analysis: []
+                }
+            },
+            computed: {
+                danmakuTotalPages() {
+                    return Math.ceil(this.danmakuList.length / this.danmakuPageSize);
+                },
+                paginatedDanmakuList() {
+                    const start = (this.danmakuCurrentPage - 1) * this.danmakuPageSize;
+                    const end = start + this.danmakuPageSize;
+                    return this.danmakuList.slice(start, end);
+                }
+            },
+            created() {
+                // 检查登录状态
+                this.userss = sessionStorage.getItem("username");
+                if (this.userss == null) {
+                    alert("抱歉，您还未登录");
+                    window.location.href = "http://127.0.0.1:8000/login/";
+                    return;
+                }
+                this.analysis();
+                this.loadVideoAnalysis();
+            },
+            methods: {
+                // 检查所有数据是否加载完成
+                checkAllDataLoaded() {
+                    if (this.analysisLoaded && this.videoAnalysisLoaded) {
+                        this.loading = false;
+                        // 所有数据加载完成后，初始化所有图表
+                        this.$nextTick(() => {
+                            this.initCharts();
+                            this.initVideoCharts();
+                        });
+                    }
+                },
+
+                analysis() {
+                    const textId = sessionStorage.getItem("text_id");
+                    if (!textId) {
+                        alert("未找到分析数据");
+                        window.location.href = "/home";
+                        return;
+                    }
+
+                    axios.post('/api/analysis', {
+                        text_id: textId
+                    }).then(response => {
+                        if (response.data.code === 200) {
+                            // 更新数据
+                            this.textStats = response.data.text_stats || {};
+                            this.sentimentStats = response.data.sentiment_stats || {};
+                            this.sentimentStats.neutral_rate = 100 - (this.sentimentStats.positive_rate || 0) - (this.sentimentStats.negative_rate || 0);
+                            this.ciyunList = response.data.ciyun_list || [];
+                            this.cixingList = response.data.cixing_list || [];
+                            this.keywordList = response.data.keyword_list || [];
+                            this.topWords = response.data.top_words || [];
+                            this.danmakuList = response.data.duanju_list || [];
+
+                            // 标记弹幕分析数据已加载
+                            this.analysisLoaded = true;
+                            this.checkAllDataLoaded();
+                        } else {
+                            alert("分析失败: " + (response.data.message || "未知错误"));
+                            this.analysisLoaded = true; // 即使失败也标记为已加载，避免一直loading
+                            this.checkAllDataLoaded();
+                        }
+                    }).catch(error => {
+                        console.log(error);
+                        alert("请求异常");
+                        this.analysisLoaded = true; // 即使失败也标记为已加载
+                        this.checkAllDataLoaded();
+                    });
+                },
+
+                loadVideoAnalysis() {
+                    axios.get('/api/video_analysis').then(response => {
+                        if (response.data.code === 200) {
+                            this.videoAnalysis = response.data;
+                            // 标记视频分析数据已加载
+                            this.videoAnalysisLoaded = true;
+                            this.checkAllDataLoaded();
+                        } else {
+                            console.log("视频数据分析失败: " + (response.data.message || "未知错误"));
+                            this.videoAnalysisLoaded = true; // 即使失败也标记为已加载
+                            this.checkAllDataLoaded();
+                        }
+                    }).catch(error => {
+                        console.log(error);
+                        this.videoAnalysisLoaded = true; // 即使失败也标记为已加载
+                        this.checkAllDataLoaded();
+                    });
+                },
+
+                initCharts() {
+                    this.initTopWordsChart();
+                    this.initPosTrendChart();
+                    this.initWordCloud();
+                    this.initSentimentPie();
+                    this.initPosDonut();
+                    // 关键词情感分析需要弹幕数据，所以在这里初始化
+                    this.initKeywordSentimentChart();
+                },
+
+                initVideoCharts() {
+                    this.initVideoCorrelationChart();
+                    this.initVideoAnalysisChart();
+                    this.initOwnerAnalysisChart();
+                },
+
+                // 高频词汇横向柱状图
+                initTopWordsChart() {
+                    const chart = echarts.init(document.getElementById('topWordsChart'));
+                    const top20 = this.topWords.slice(0, 10);
+                    const option = {
+                        backgroundColor: 'transparent',
+                        tooltip: {
+                            trigger: 'axis',
+                            axisPointer: { type: 'shadow' }
+                        },
+                        grid: {
+                            left: '15%',
+                            right: '10%',
+                            bottom: '10%',
+                            top: '10%',
+                            containLabel: true
+                        },
+                        xAxis: {
+                            type: 'value',
+                            axisLabel: { color: '#94a3b8', fontSize: 11 }
+                        },
+                        yAxis: {
+                            type: 'category',
+                            data: top20.map(item => item.word),
+                            axisLabel: { color: '#94a3b8', fontSize: 11 }
+                        },
+                        series: [{
+                            name: '出现次数',
+                            type: 'bar',
+                            data: top20.map(item => ({
+                                value: item.count,
+                                itemStyle: {
+                                    color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+                                        { offset: 0, color: '#10b981' },
+                                        { offset: 1, color: '#00d4ff' }
+                                    ])
+                                }
+                            })),
+                            label: {
+                                show: true,
+                                position: 'right',
+                                color: '#e2e8f0',
+                                formatter: '{c}'
+                            }
+                        }]
+                    };
+                    chart.setOption(option);
+                },
+
+                // 视频数据分析图表（分区分布+UP主分析+互动率）
+                initVideoAnalysisChart() {
+                    const chart = echarts.init(document.getElementById('videoAnalysisChart'));
+                    const partitionData = this.videoAnalysis.partition_distribution || [];
+                    const ownerData = this.videoAnalysis.owner_analysis || [];
+                    const interactionStats = this.videoAnalysis.interaction_stats || {};
+                    
+                    const option = {
+                        backgroundColor: 'transparent',
+                        tooltip: {
+                            trigger: 'axis',
+                            axisPointer: { type: 'cross' }
+                        },
+                        legend: {
+                            data: ['分区视频数', '平均播放量', '互动率'],
+                            textStyle: { color: '#94a3b8', fontSize: 11 },
+                            top: 10
+                        },
+                        grid: {
+                            left: '3%',
+                            right: '8%',
+                            bottom: '15%',
+                            top: '20%',
+                            containLabel: true
+                        },
+                        xAxis: {
+                            type: 'category',
+                            data: partitionData.slice(0, 8).map(item => item.name || '未分类'),
+                            axisLabel: { color: '#94a3b8', fontSize: 10, rotate: 45 }
+                        },
+                        yAxis: [
+                            {
+                                type: 'value',
+                                name: '数量',
+                                axisLabel: { color: '#94a3b8', fontSize: 10 },
+                                nameTextStyle: { color: '#94a3b8' }
+                            },
+                            {
+                                type: 'value',
+                                name: '播放量',
+                                axisLabel: { 
+                                    color: '#94a3b8', 
+                                    fontSize: 10,
+                                    formatter: function(value) {
+                                        if (value >= 10000) {
+                                            return (value / 10000).toFixed(1) + '万';
+                                        }
+                                        return value;
+                                    }
+                                },
+                                nameTextStyle: { color: '#94a3b8' }
+                            }
+                        ],
+                        series: [
+                            {
+                                name: '分区视频数',
+                                type: 'bar',
+                                data: partitionData.slice(0, 8).map(item => item.count),
+                                itemStyle: {
+                                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                        { offset: 0, color: '#00d4ff' },
+                                        { offset: 1, color: '#0099ff' }
+                                    ])
+                                }
+                            },
+                            {
+                                name: '平均播放量',
+                                type: 'line',
+                                yAxisIndex: 1,
+                                smooth: true,
+                                data: partitionData.slice(0, 8).map(item => item.avg_view),
+                                itemStyle: { color: '#ffd700' },
+                                lineStyle: { width: 2 }
+                            }
+                        ]
+                    };
+                    chart.setOption(option);
+                },
+
+                // 视频数据关联分析（播放量与点赞、收藏的关系）
+                initVideoCorrelationChart() {
+                    const chart = echarts.init(document.getElementById('videoCorrelationChart'));
+                    const correlationData = this.videoAnalysis.correlation_data || [];
+                    
+                    const option = {
+                        backgroundColor: 'transparent',
+                        tooltip: {
+                            trigger: 'axis',
+                            axisPointer: { type: 'cross' }
+                        },
+                        legend: {
+                            data: ['播放量', '点赞数', '收藏数'],
+                            textStyle: { color: '#94a3b8', fontSize: 11 }
+                        },
+                        grid: {
+                            left: '3%',
+                            right: '8%',
+                            bottom: '3%',
+                            containLabel: true
+                        },
+                        xAxis: {
+                            type: 'value',
+                            name: '播放量',
+                            axisLabel: { 
+                                color: '#94a3b8', 
+                                fontSize: 10,
+                                formatter: function(value) {
+                                    if (value >= 10000) {
+                                        return (value / 10000).toFixed(1) + '万';
+                                    }
+                                    return value;
+                                }
+                            },
+                            nameTextStyle: { color: '#94a3b8' }
+                        },
+                        yAxis: {
+                            type: 'value',
+                            name: '数量',
+                            axisLabel: { 
+                                color: '#94a3b8', 
+                                fontSize: 10,
+                                formatter: function(value) {
+                                    if (value >= 1000) {
+                                        return (value / 1000).toFixed(1) + 'k';
+                                    }
+                                    return value;
+                                }
+                            },
+                            nameTextStyle: { color: '#94a3b8' }
+                        },
+                        series: [
+                            {
+                                name: '点赞数',
+                                type: 'scatter',
+                                data: correlationData.map(item => [item.view, item.like]),
+                                symbolSize: function(data) {
+                                    return Math.sqrt(data[1]) / 10;
+                                },
+                                itemStyle: {
+                                    color: '#10b981',
+                                    opacity: 0.6
+                                }
+                            },
+                            {
+                                name: '收藏数',
+                                type: 'scatter',
+                                data: correlationData.map(item => [item.view, item.favorite]),
+                                symbolSize: function(data) {
+                                    return Math.sqrt(data[1]) / 10;
+                                },
+                                itemStyle: {
+                                    color: '#f59e0b',
+                                    opacity: 0.6
+                                }
+                            }
+                        ]
+                    };
+                    chart.setOption(option);
+                },
+
+                // 词性分析柱状图+情感趋势折线图
+                initPosTrendChart() {
+                    const chart = echarts.init(document.getElementById('posTrendChart'));
+                    const topPos = this.cixingList.slice(0, 8);
+                    const option = {
+                        backgroundColor: 'transparent',
+                        tooltip: {
+                            trigger: 'axis',
+                            axisPointer: { type: 'cross' }
+                        },
+                        legend: {
+                            data: ['词性数量', '情感趋势'],
+                            textStyle: { color: '#94a3b8', fontSize: 11 }
+                        },
+                        grid: {
+                            left: '3%',
+                            right: '8%',
+                            bottom: '3%',
+                            containLabel: true
+                        },
+                        xAxis: {
+                            type: 'category',
+                            data: topPos.map(item => item.name),
+                            axisLabel: { color: '#94a3b8', fontSize: 10, rotate: 45 }
+                        },
+                        yAxis: [
+                            {
+                                type: 'value',
+                                name: '数量',
+                                axisLabel: { color: '#94a3b8', fontSize: 10 },
+                                nameTextStyle: { color: '#94a3b8' }
+                            },
+                            {
+                                type: 'value',
+                                name: '情感值',
+                                min: 0,
+                                max: 1,
+                                axisLabel: { color: '#94a3b8', fontSize: 10 },
+                                nameTextStyle: { color: '#94a3b8' }
+                            }
+                        ],
+                        series: [
+                            {
+                                name: '词性数量',
+                                type: 'bar',
+                                data: topPos.map(item => item.value),
+                                itemStyle: {
+                                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                        { offset: 0, color: '#00d4ff' },
+                                        { offset: 1, color: '#0099ff' }
+                                    ])
+                                }
+                            },
+                            {
+                                name: '情感趋势',
+                                type: 'line',
+                                yAxisIndex: 1,
+                                smooth: true,
+                                data: this.danmakuList.slice(0, 8).map(item => item.sentiments),
+                                itemStyle: { color: '#ffd700' },
+                                lineStyle: { width: 2 }
+                            }
+                        ]
+                    };
+                    chart.setOption(option);
+                },
+
+                // 词云图
+                initWordCloud() {
+                    const chart = echarts.init(document.getElementById('wordcloudChart'));
+                    const option = {
+                        backgroundColor: 'transparent',
+                        tooltip: { show: true },
+                        series: [{
+                            type: 'wordCloud',
+                            size: ['10%', '100%'],
+                            sizeRange: [20, 80],
+                            rotationRange: [-45, 90],
+                            shape: 'circle',
+                            textPadding: 0,
+                            width: '100%',
+                            height: '100%',
+                            autoSize: { enable: true, minSize: 14 },
+                            textStyle: {
+                                normal: {
+                                    color: function() {
+                                        return 'rgb(' + [
+                                            Math.round(Math.random() * 100 + 100),
+                                            Math.round(Math.random() * 100 + 150),
+                                            Math.round(Math.random() * 50 + 200)
+                                        ].join(',') + ')';
+                                    }
+                                },
+                                emphasis: {
+                                    shadowBlur: 10,
+                                    shadowColor: '#00d4ff'
+                                }
+                            },
+                            data: this.ciyunList
+                        }]
+                    };
+                    chart.setOption(option);
+                },
+
+                // 情感分布饼图
+                initSentimentPie() {
+                    const chart = echarts.init(document.getElementById('sentimentPieChart'));
+                    const option = {
+                        backgroundColor: 'transparent',
+                        tooltip: {
+                            trigger: 'item',
+                            formatter: '{a} <br/>{b}: {c} ({d}%)'
+                        },
+                        legend: {
+                            orient: 'vertical',
+                            left: 'left',
+                            textStyle: { color: '#94a3b8', fontSize: 11 }
+                        },
+                        series: [{
+                            name: '情感分布',
+                            type: 'pie',
+                            radius: ['40%', '70%'],
+                            avoidLabelOverlap: false,
+                            itemStyle: {
+                                borderRadius: 8,
+                                borderColor: '#0a0e27',
+                                borderWidth: 2
+                            },
+                            label: {
+                                show: true,
+                                formatter: '{b}\n{d}%',
+                                color: '#e2e8f0',
+                                fontSize: 11
+                            },
+                            emphasis: {
+                                label: { show: true, fontSize: 14, fontWeight: 'bold' }
+                            },
+                            data: [
+                                { value: this.sentimentStats.positive_count, name: '正面情绪', itemStyle: { color: '#10b981' } },
+                                { value: this.sentimentStats.negative_count, name: '负面情绪', itemStyle: { color: '#ef4444' } },
+                                { value: this.sentimentStats.neutral_count, name: '中性情绪', itemStyle: { color: '#f59e0b' } }
+                            ]
+                        }]
+                    };
+                    chart.setOption(option);
+                },
+
+
+                // 词性分析环形图
+                initPosDonut() {
+                    const chart = echarts.init(document.getElementById('posDonutChart'));
+                    const topPos = this.cixingList.slice(0, 5);
+                    const total = topPos.reduce((sum, item) => sum + item.value, 0);
+                    const option = {
+                        backgroundColor: 'transparent',
+                        tooltip: {
+                            trigger: 'item',
+                            formatter: '{a} <br/>{b}: {c} ({d}%)'
+                        },
+                        legend: {
+                            orient: 'vertical',
+                            right: '10%',
+                            top: 'center',
+                            textStyle: { color: '#94a3b8', fontSize: 11 }
+                        },
+                        series: [{
+                            name: '词性分布',
+                            type: 'pie',
+                            radius: ['40%', '70%'],
+                            center: ['40%', '50%'],
+                            avoidLabelOverlap: false,
+                            itemStyle: {
+                                borderRadius: 8,
+                                borderColor: '#0a0e27',
+                                borderWidth: 2
+                            },
+                            label: {
+                                show: true,
+                                formatter: '{b}\n{d}%',
+                                color: '#e2e8f0',
+                                fontSize: 11
+                            },
+                            emphasis: {
+                                label: { show: true, fontSize: 14, fontWeight: 'bold' }
+                            },
+                            data: topPos.map((item, index) => ({
+                                value: item.value,
+                                name: item.name,
+                                itemStyle: {
+                                    color: ['#00d4ff', '#10b981', '#ffd700', '#f59e0b', '#ef4444'][index % 5]
+                                }
+                            }))
+                        }]
+                    };
+                    chart.setOption(option);
+                },
+
+                // 关键词情感分析（气泡图）
+                initKeywordSentimentChart() {
+                    const chartDom = document.getElementById('keywordSentimentChart');
+                    if (!chartDom) {
+                        return;
+                    }
+                    
+                    const chart = echarts.init(chartDom);
+                    const keywordList = this.keywordList || [];
+                    const danmakuList = this.danmakuList || [];
+                    
+                    // 如果没有关键词或弹幕数据，显示空状态
+                    if (keywordList.length === 0 || danmakuList.length === 0) {
+                        chart.setOption({
+                            backgroundColor: 'transparent',
+                            graphic: {
+                                type: 'text',
+                                left: 'center',
+                                top: 'middle',
+                                style: {
+                                    text: '暂无数据',
+                                    fontSize: 16,
+                                    fill: '#94a3b8'
+                                }
+                            }
+                        });
+                        return;
+                    }
+                    
+                    // 定义需要移除的符号和常用词（与后端 word_counts_action 保持一致）
+                    const removeWords = [
+                        '的', '，', '!', '和', '是', '随着', '对于', '对', '等', '能', '都', '。', '！',
+                        '你', '|', '一', '不', '！,', '了', '（', '我', '看', '题', ' ', '、', '中', '在',
+                        '】', ',【', '但', ',', '通常', '如果', '我们', '需要', '： ', '）, ',
+                        '：', '）,', '｜', '？', '-', '【', '）', ',：', '个', '语', '最', '这', '讲', '年',
+                        '+', '人', '/', '?', '？,', '！！！！！', '。,', '~,', '》,'
+                    ];
+                    
+                    // 过滤关键词：模拟后端 word_counts_action 的处理方式
+                    const filterKeyword = (keywordName) => {
+                        if (!keywordName) return false;
+                        
+                        // 先去除需要移除的词（与后端逻辑一致）
+                        let filtered = keywordName;
+                        removeWords.forEach(word => {
+                            // 转义特殊字符
+                            const escapedWord = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                            filtered = filtered.replace(new RegExp(escapedWord, 'g'), '');
+                        });
+                        
+                        // 去除空格后检查长度
+                        filtered = filtered.trim();
+                        
+                        // 如果过滤后长度小于2，则过滤掉
+                        if (filtered.length < 2) return false;
+                        
+                        // 如果原始关键词完全等于某个需要移除的词，也过滤掉
+                        if (removeWords.includes(keywordName)) return false;
+                        
+                        return true;
+                    };
+                    
+                    // 分析每个关键词的情感倾向
+                    const keywordSentimentData = [];
+                    // 只选择长度大于等于2个字且经过过滤的关键词
+                    const topKeywords = keywordList.filter(keyword => 
+                        keyword && keyword.name && filterKeyword(keyword.name)
+                    ).slice(0, 20);
+                    
+                    topKeywords.forEach(keyword => {
+                        if (!keyword || !keyword.name) return;
+                        
+                        // 找出包含该关键词的弹幕
+                        const relatedDanmaku = danmakuList.filter(item => 
+                            item && item.sentence && item.sentence.includes(keyword.name)
+                        );
+                        
+                        if (relatedDanmaku.length > 0) {
+                            const positiveCount = relatedDanmaku.filter(item => item.status === '正面情绪').length;
+                            const negativeCount = relatedDanmaku.filter(item => item.status === '负面情绪').length;
+                            const neutralCount = relatedDanmaku.filter(item => item.status === '中性情绪').length;
+                            const avgSentiment = relatedDanmaku.reduce((sum, item) => sum + (item.sentiments || 0), 0) / relatedDanmaku.length;
+                            const total = relatedDanmaku.length;
+                            
+                            // 计算正面率
+                            const positiveRate = total > 0 ? (positiveCount / total) * 100 : 0;
+                            
+                            keywordSentimentData.push({
+                                name: keyword.name,
+                                value: [positiveRate, avgSentiment, total], // [x: 正面率, y: 平均情感值, size: 总数量]
+                                positive: positiveCount,
+                                negative: negativeCount,
+                                neutral: neutralCount,
+                                total: total,
+                                avgSentiment: avgSentiment
+                            });
+                        }
+                    });
+                    
+                    // 如果没有数据，显示空状态
+                    if (keywordSentimentData.length === 0) {
+                        chart.setOption({
+                            backgroundColor: 'transparent',
+                            graphic: {
+                                type: 'text',
+                                left: 'center',
+                                top: 'middle',
+                                style: {
+                                    text: '暂无匹配的关键词数据',
+                                    fontSize: 14,
+                                    fill: '#94a3b8'
+                                }
+                            }
+                        });
+                        return;
+                    }
+                    
+                    const option = {
+                        backgroundColor: 'transparent',
+                        tooltip: {
+                            trigger: 'item',
+                            formatter: function(params) {
+                                const data = params.data;
+                                return `${data.name}<br/>
+                                        正面: ${data.positive}<br/>
+                                        负面: ${data.negative}<br/>
+                                        中性: ${data.neutral}<br/>
+                                        总数: ${data.total}<br/>
+                                        平均情感值: ${data.avgSentiment.toFixed(4)}<br/>
+                                        正面率: ${data.value[0].toFixed(2)}%`;
+                            }
+                        },
+                        legend: {
+                            data: ['正面情绪', '负面情绪', '中性情绪'],
+                            textStyle: { color: '#94a3b8', fontSize: 11 },
+                            top: 10
+                        },
+                        grid: {
+                            left: '10%',
+                            right: '10%',
+                            bottom: '15%',
+                            top: '20%',
+                            containLabel: true
+                        },
+                        xAxis: {
+                            type: 'value',
+                            name: '正面率 (%)',
+                            min: 0,
+                            max: 100,
+                            axisLabel: { 
+                                color: '#94a3b8', 
+                                fontSize: 10,
+                                formatter: '{value}%'
+                            },
+                            nameTextStyle: { color: '#94a3b8' },
+                            splitLine: {
+                                lineStyle: { color: 'rgba(0, 150, 255, 0.1)' }
+                            }
+                        },
+                        yAxis: {
+                            type: 'value',
+                            name: '平均情感值',
+                            min: 0,
+                            max: 1,
+                            axisLabel: { 
+                                color: '#94a3b8', 
+                                fontSize: 10
+                            },
+                            nameTextStyle: { color: '#94a3b8' },
+                            splitLine: {
+                                lineStyle: { color: 'rgba(0, 150, 255, 0.1)' }
+                            }
+                        },
+                        series: [
+                            {
+                                name: '关键词',
+                                type: 'scatter',
+                                data: keywordSentimentData.map((item, index) => {
+                                    // 根据情感值设置颜色
+                                    let color = '#f59e0b'; // 默认中性-黄色
+                                    if (item.avgSentiment > 0.6) {
+                                        color = '#10b981'; // 正面-绿色
+                                    } else if (item.avgSentiment < 0.4) {
+                                        color = '#ef4444'; // 负面-红色
+                                    }
+                                    
+                                    // 根据总数设置气泡大小，最小20，最大80
+                                    const size = Math.sqrt(item.total) * 2;
+                                    const bubbleSize = Math.max(20, Math.min(80, size));
+                                    
+                                    return {
+                                        value: [item.value[0], item.value[1]], // [x: 正面率, y: 平均情感值]
+                                        symbolSize: bubbleSize,
+                                        name: item.name,
+                                        positive: item.positive,
+                                        negative: item.negative,
+                                        neutral: item.neutral,
+                                        total: item.total,
+                                        avgSentiment: item.avgSentiment,
+                                        itemStyle: {
+                                            color: color,
+                                            opacity: 0.7,
+                                            borderColor: '#fff',
+                                            borderWidth: 1
+                                        }
+                                    };
+                                }),
+                                label: {
+                                    show: true,
+                                    formatter: function(params) {
+                                        return params.data.name;
+                                    },
+                                    position: 'right',
+                                    color: '#e2e8f0',
+                                    fontSize: 10
+                                },
+                                emphasis: {
+                                    itemStyle: {
+                                        opacity: 1,
+                                        borderWidth: 2,
+                                        shadowBlur: 10,
+                                        shadowColor: 'rgba(0, 212, 255, 0.5)'
+                                    },
+                                    label: {
+                                        fontSize: 12,
+                                        fontWeight: 'bold'
+                                    }
+                                }
+                            }
+                        ]
+                    };
+                    chart.setOption(option);
+                },
+
+                // 视频数据关联分析（热力图/相关性矩阵）
+                initOwnerAnalysisChart() {
+                    const chartDom = document.getElementById('ownerAnalysisChart');
+                    if (!chartDom) {
+                        return;
+                    }
+                    
+                    const chart = echarts.init(chartDom);
+                    const interactionStats = this.videoAnalysis.interaction_stats || {};
+                    const basicStats = this.videoAnalysis.basic_stats || {};
+                    
+                    // 如果没有数据，显示空状态
+                    if (!interactionStats.avg_danmaku_rate && !basicStats.total_view) {
+                        chart.setOption({
+                            backgroundColor: 'transparent',
+                            graphic: {
+                                type: 'text',
+                                left: 'center',
+                                top: 'middle',
+                                style: {
+                                    text: '暂无数据',
+                                    fontSize: 16,
+                                    fill: '#94a3b8'
+                                }
+                            }
+                        });
+                        return;
+                    }
+                    
+                    // 准备关联分析数据
+                    const categories = ['播放量', '弹幕数', '点赞数', '收藏数', '评论数', '投币数', '分享数'];
+                    const data = [];
+                    const maxValue = 100;
+                    
+                    // 计算各项指标相对于播放量的比率（归一化到0-100）
+                    const totalView = basicStats.total_view || 1;
+                    const totalDanmaku = basicStats.total_danmaku || 0;
+                    const totalLike = basicStats.total_like || 0;
+                    const totalFavorite = basicStats.total_favorite || 0;
+                    const totalReply = basicStats.total_reply || 0;
+                    const totalCoin = basicStats.total_coin || 0;
+                    const totalShare = basicStats.total_share || 0;
+                    
+                    // 计算各项与播放量的关联度（百分比）
+                    const danmakuRate = (totalDanmaku / totalView) * 100;
+                    const likeRate = (totalLike / totalView) * 100;
+                    const favoriteRate = (totalFavorite / totalView) * 100;
+                    const replyRate = (totalReply / totalView) * 100;
+                    const coinRate = (totalCoin / totalView) * 100;
+                    const shareRate = (totalShare / totalView) * 100;
+                    
+                    // 构建关联矩阵数据
+                    const matrix = [
+                        [100, danmakuRate, likeRate, favoriteRate, replyRate, coinRate, shareRate], // 播放量行
+                        [danmakuRate, 100, (totalLike / totalDanmaku) * 100 || 0, (totalFavorite / totalDanmaku) * 100 || 0, (totalReply / totalDanmaku) * 100 || 0, (totalCoin / totalDanmaku) * 100 || 0, (totalShare / totalDanmaku) * 100 || 0], // 弹幕数行
+                        [likeRate, (totalDanmaku / totalLike) * 100 || 0, 100, (totalFavorite / totalLike) * 100 || 0, (totalReply / totalLike) * 100 || 0, (totalCoin / totalLike) * 100 || 0, (totalShare / totalLike) * 100 || 0], // 点赞数行
+                        [favoriteRate, (totalDanmaku / totalFavorite) * 100 || 0, (totalLike / totalFavorite) * 100 || 0, 100, (totalReply / totalFavorite) * 100 || 0, (totalCoin / totalFavorite) * 100 || 0, (totalShare / totalFavorite) * 100 || 0], // 收藏数行
+                        [replyRate, (totalDanmaku / totalReply) * 100 || 0, (totalLike / totalReply) * 100 || 0, (totalFavorite / totalReply) * 100 || 0, 100, (totalCoin / totalReply) * 100 || 0, (totalShare / totalReply) * 100 || 0], // 评论数行
+                        [coinRate, (totalDanmaku / totalCoin) * 100 || 0, (totalLike / totalCoin) * 100 || 0, (totalFavorite / totalCoin) * 100 || 0, (totalReply / totalCoin) * 100 || 0, 100, (totalShare / totalCoin) * 100 || 0], // 投币数行
+                        [shareRate, (totalDanmaku / totalShare) * 100 || 0, (totalLike / totalShare) * 100 || 0, (totalFavorite / totalShare) * 100 || 0, (totalReply / totalShare) * 100 || 0, (totalCoin / totalShare) * 100 || 0, 100] // 分享数行
+                    ];
+                    
+                    // 转换为热力图数据格式
+                    for (let i = 0; i < categories.length; i++) {
+                        for (let j = 0; j < categories.length; j++) {
+                            const value = Math.min(100, Math.max(0, matrix[i][j]));
+                            data.push([j, i, value.toFixed(2)]);
+                        }
+                    }
+                    
+                    const option = {
+                        backgroundColor: 'transparent',
+                        tooltip: {
+                            position: 'top',
+                            formatter: function(params) {
+                                return `${categories[params.value[1]]} vs ${categories[params.value[0]]}<br/>
+                                        关联度: ${params.value[2]}%`;
+                            }
+                        },
+                        grid: {
+                            height: '60%',
+                            top: '15%',
+                            left: '15%',
+                            right: '10%'
+                        },
+                        xAxis: {
+                            type: 'category',
+                            data: categories,
+                            splitArea: {
+                                show: true
+                            },
+                            axisLabel: {
+                                color: '#94a3b8',
+                                fontSize: 10,
+                                rotate: 45
+                            }
+                        },
+                        yAxis: {
+                            type: 'category',
+                            data: categories,
+                            splitArea: {
+                                show: true
+                            },
+                            axisLabel: {
+                                color: '#94a3b8',
+                                fontSize: 10
+                            }
+                        },
+                        visualMap: {
+                            min: 0,
+                            max: 100,
+                            calculable: true,
+                            orient: 'horizontal',
+                            left: 'center',
+                            bottom: '5%',
+                            inRange: {
+                                color: ['#0a0e27', '#0099ff', '#00d4ff', '#10b981', '#ffd700']
+                            },
+                            textStyle: {
+                                color: '#94a3b8',
+                                fontSize: 10
+                            }
+                        },
+                        series: [{
+                            name: '关联度',
+                            type: 'heatmap',
+                            data: data,
+                            label: {
+                                show: true,
+                                formatter: function(params) {
+                                    return params.value[2] + '%';
+                                },
+                                color: '#fff',
+                                fontSize: 9
+                            },
+                            emphasis: {
+                                itemStyle: {
+                                    shadowBlur: 10,
+                                    shadowColor: 'rgba(0, 212, 255, 0.5)'
+                                }
+                            }
+                        }]
+                    };
+                    chart.setOption(option);
+                },
+
+
+                getSentimentStyle(status) {
+                    if (status === '正面情绪') {
+                        return 'color: #10b981; background: rgba(16, 185, 129, 0.2); padding: 2px 8px; border-radius: 3px;';
+                    } else if (status === '负面情绪') {
+                        return 'color: #ef4444; background: rgba(239, 68, 68, 0.2); padding: 2px 8px; border-radius: 3px;';
+                    } else {
+                        return 'color: #f59e0b; background: rgba(245, 158, 11, 0.2); padding: 2px 8px; border-radius: 3px;';
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

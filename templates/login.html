@@ -1,0 +1,187 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>登录</title>
+
+    <!-- CSS -->
+    <link href="/static/assets/css/fonts/fontawesome/all.min.css" rel="stylesheet">
+    <link href="/static/assets/css/fonts/beid.css" rel="stylesheet">
+
+    <link href="/static/assets/css/main.css" rel="stylesheet">
+    <link href="/static/assets/css/styles.css" rel="stylesheet">
+
+    <!-- JQVMAP -->
+    <link href="/static/assets/plugins/jqvmap/jqvmap.min.css" rel="stylesheet">
+
+    <!-- dateRangePicker -->
+    <link href="/static/assets/plugins/daterangepicker/daterangepicker.css" rel="stylesheet">
+
+    <!-- Favicons -->
+    <link rel="apple-touch-icon" href="/static/assets/img/apple-touch-icon.png">
+    <link rel="icon" href="/static/assets/img/favicon.png">
+
+    <!-- Fonts -->
+    <link href="/static/assets/fonts/inter/inter.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i,800,800i"
+          rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i"
+          rel="stylesheet">
+
+    <!--[if lt IE 9]>
+    <script src="http://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
+    <script src="http://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
+    <![endif]-->
+</head>
+<body class="body">
+<div id="app">
+    <!-- main -->
+    <main>
+
+        <!-- main content -->
+        <div class="main-container app-wow">
+
+            <div class="container h-100">
+                <div class="row align-items-center h-100">
+                    <div class="col-12 mx-auto">
+                        <div class="py-8">
+                            <div class="auth-box">
+                                <div class="row">
+                                    <div class="col-md-5">
+                                        <div class="d-flex align-items-center justify-content-center warning-gradient text-secondary px-4 py-6 h-100">
+                                            <div class="text-center">
+                                                <h5 class="text-uppercase">Welcome to</h5>
+                                                <h1 class="text-uppercase display-4">B站用户行为数据分析系统</h1>
+                                                <span class="lead-1 fw-400">Chinese Word Segmentation System</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-7">
+                                        <div class="px-4 pr-md-7 py-6 pl-md-0">
+                                            <h4 class="mb-6 text-light">登录</h4>
+                                            <div>
+                                                <div class="input-light">
+                                                    <div class="text-center">
+                                                        <div class="text-center my-6">
+                                                            <a class="btn btn-google btn-sm-block mx-md-2 my-md-3"
+                                                               href="#">
+                                                                <i class="fab fa-google"></i>
+                                                                Continue with Google
+                                                            </a>
+                                                            <a class="btn btn-facebook btn-sm-block mx-md-2 my-3 my-md-3"
+                                                               href="#">
+                                                                <i class="fab fa-facebook-f"></i>
+                                                                Continue with Facebook
+                                                            </a>
+                                                        </div>
+                                                        <span class="hr-text justify-content-center text-uppercase small my-6">Or</span>
+                                                    </div>
+                                                    <div class="input-group mb-5">
+                                                        <div class="input-group-prepend">
+                                                            <span class="input-group-text"><i
+                                                                    class="fas fa-user"></i></span>
+                                                        </div>
+                                                        <input type="text" class="form-control" placeholder="请输入账号"
+                                                               v-model="username">
+                                                    </div>
+                                                    <div class="input-group mb-5">
+                                                        <div class="input-group-prepend">
+                                                            <span class="input-group-text"><i
+                                                                    class="fas fa-lock"></i></span>
+                                                        </div>
+                                                        <input type="password" class="form-control"
+                                                               placeholder="请输入密码" v-model="password">
+                                                    </div>
+                                                    <div class="form-group d-flex justify-content-between">
+                                                        <div class="custom-control custom-checkbox">
+                                                            <input type="checkbox" class="custom-control-input"
+                                                                   checked="" id="rememberMeCheck">Remember me
+                                                            <label class="custom-control-label"
+                                                                   for="rememberMeCheck"></label>
+                                                        </div>
+                                                        {#                                <a class="text-secondary fw-500 small-2" href="#">Forgot password?</a>#}
+                                                    </div>
+
+                                                    <div class="form-group d-flex mb-0 mt-6">
+                                                         <button class="btn btn-warning" @click="login">登录</button>
+
+                                                        <div class="ml-auto">
+                                                            <a class="btn btn-outline-warning" href="/register">注册</a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+    <!-- /.main -->
+</div>
+<!-- preloader -->
+<div class="preloaderWrapper"></div>
+
+<!-- jQuery -->
+<script src="/static/assets/js/jquery.min.js"></script>
+
+<!-- Bootstrap -->
+<script src="/static/assets/js/bootstrap.min.js"></script>
+
+<!-- User JS -->
+<script src="/static/assets/js/scripts.js"></script>
+
+<!-- Main JS -->
+<script src="/static/assets/js/main.js" id="_mainJS" data-plugins="load"></script>
+
+<!-- Modules -->
+<script src="/static/assets/js/modules.js"></script>
+
+</body>
+</html>
+
+
+<script src="https://cdn.staticfile.org/vue/2.2.2/vue.min.js"></script>
+<script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+<script>
+    var vm = new Vue({
+        el: '#app',
+        data: {
+            username: "",
+            password: "",
+        },
+        methods: {
+
+            // 登录
+            login() {
+                console.log(this.username);
+                if (this.username === "" || this.password === "") {
+                    alert("输入框不能为空")
+                } else {
+                    axios.post('/api/login', {
+                        username: this.username,
+                        password: this.password
+                    }).then(response => {
+                        if (response.data['code'] == 200) {
+                            alert("登录成功")
+                            sessionStorage.setItem('username', this.username)
+                            window.location.href = "/home"
+                        } else if (response.data['code'] == 444) {
+                            alert("账号或者密码错误")
+                        }
+                    }).catch(error => {
+                        console.log(error)
+                        alert("请求异常")
+                    })
+                }
+            }
+        },
+    })
+</script>

@@ -1,0 +1,2393 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>分析主页</title>
+
+    <!-- CSS -->
+    <link href="/static/assets/css/fonts/fontawesome/all.min.css" rel="stylesheet">
+    <link href="/static/assets/css/fonts/beid.css" rel="stylesheet">
+
+    <link href="/static/assets/css/main.css" rel="stylesheet">
+    <link href="/static/assets/css/styles.css" rel="stylesheet">
+
+    <!-- JQVMAP -->
+    <link href="/static/assets/plugins/jqvmap/jqvmap.min.css" rel="stylesheet">
+
+    <!-- dateRangePicker -->
+    <link href="/static/assets/plugins/daterangepicker/daterangepicker.css" rel="stylesheet">
+
+    <!-- Favicons -->
+    <link rel="apple-touch-icon" href="/static/assets/img/apple-touch-icon.png">
+    <link rel="icon" href="/static/assets/img/favicon.png">
+
+    <!-- Fonts -->
+    <link href="/static/assets/fonts/inter/inter.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i,800,800i"
+          rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i"
+          rel="stylesheet">
+    <style>
+        /* 专业自然语言分析处理主题样式 */
+        body {
+            background: linear-gradient(135deg, #010015 0%, #1a1a2e 100%);
+        }
+        
+        /* 用户信息区域样式 */
+        .user-info-bar {
+            position: fixed;
+            top: 0;
+            right: 0;
+            padding: 1rem 2rem;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .user-info-text {
+            color: #ffffff;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+        
+        .user-name {
+            color: #ffffff;
+            font-weight: 600;
+        }
+        
+        .logout-btn {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #ffffff;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-1px);
+        }
+        
+        .logout-btn:active {
+            transform: translateY(0);
+        }
+        
+        @media (max-width: 768px) {
+            .user-info-bar {
+                padding: 0.75rem 1rem;
+                font-size: 0.85rem;
+            }
+            
+            .logout-btn {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.85rem;
+            }
+        }
+        
+        .nlp-header {
+            background: url('/static/back.avif') center center / cover no-repeat;
+            padding: 3rem 0;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-bottom: 2rem;
+        }
+        
+        .nlp-title {
+            color: #ffffff;
+            font-size: 2rem;
+            font-weight: 700;
+            text-align: center;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .nlp-subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            text-align: center;
+            margin-top: 0.5rem;
+            font-size: 1rem;
+        }
+        
+        /* 标签页操作按钮容器 */
+        .tab-action-buttons {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-shrink: 0;
+        }
+        
+        /* 搜索组件样式 */
+        .search-container {
+            position: relative;
+            margin-right: 0.5rem;
+        }
+        
+        .search-input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 0.5rem 0.75rem;
+            transition: all 0.3s ease;
+            min-width: 250px;
+        }
+        
+        .search-input-wrapper:focus-within {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(102, 126, 234, 0.5);
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        
+        .search-input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #ffffff;
+            font-size: 0.9rem;
+            padding: 0;
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .search-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .search-btn {
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            padding: 0.25rem 0.5rem;
+            margin-left: 0.5rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .search-btn:hover {
+            color: #667eea;
+            transform: scale(1.1);
+        }
+        
+        .search-clear-btn {
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            padding: 0.25rem;
+            margin-left: 0.25rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+        }
+        
+        .search-clear-btn:hover {
+            color: #f5576c;
+            transform: scale(1.1);
+        }
+        
+        @media (max-width: 768px) {
+            .search-container {
+                width: 100%;
+                margin-right: 0;
+                margin-bottom: 0.5rem;
+                order: -1; /* 在移动端将搜索框放在最前面 */
+            }
+            
+            .search-input-wrapper {
+                width: 100%;
+                min-width: auto;
+            }
+            
+            .tab-action-buttons {
+                flex-direction: column;
+                width: 100%;
+                gap: 0.5rem;
+            }
+            
+            .tab-action-buttons > * {
+                width: 100%;
+            }
+        }
+        
+        @media (min-width: 769px) and (max-width: 992px) {
+            .search-input-wrapper {
+                min-width: 200px;
+            }
+        }
+        
+        .add-task-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+        
+        .add-task-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+        
+        .add-task-btn:active {
+            transform: translateY(-1px);
+        }
+        
+        .add-task-btn .icon-plus-addition-sign-circle {
+            font-size: 1.1rem;
+        }
+        
+        .popular-crawl-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+        
+        .popular-crawl-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+        
+        .popular-crawl-btn:active {
+            transform: translateY(-1px);
+        }
+        
+        @media (max-width: 768px) {
+            .tab-action-buttons {
+                width: 100%;
+                margin-left: 0 !important;
+                margin-top: 1rem;
+                justify-content: center;
+            }
+            
+            .add-task-btn,
+            .popular-crawl-btn {
+                width: 100%;
+                justify-content: center;
+                padding: 0.8rem 1.5rem;
+            }
+            
+            .email-tnav {
+                margin-left: 0 !important;
+                margin-top: 0.5rem;
+            }
+        }
+        
+        .task-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .task-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+            border-color: rgba(102, 126, 234, 0.5);
+        }
+        
+        .task-name {
+            color: #ffffff;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .task-cid {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.95rem;
+            font-family: 'Courier New', monospace;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.3rem 0.8rem;
+            border-radius: 5px;
+            display: inline-block;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .btn-analysis {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 0.6rem 1.5rem;
+            color: white;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-analysis:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+        
+        .btn-delete {
+            background: linear-gradient(135deg, #f5576c 0%, #da2f69 100%);
+            border: none;
+            padding: 0.6rem 1.5rem;
+            color: white;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(245, 87, 108, 0.3);
+        }
+        
+        .btn-delete:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 87, 108, 0.5);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+        }
+        
+        .modal-header {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .modal-title {
+            color: #ffffff;
+            font-weight: 600;
+        }
+        
+        .modal-body label {
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+        }
+        
+        .modal-body .form-control {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            border-radius: 8px;
+        }
+        
+        .modal-body .form-control:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: #667eea;
+            color: #ffffff;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        
+        .modal-footer .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 0.6rem 2rem;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        
+        .modal-footer .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        
+        #btnlist {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .email-mes-item {
+            margin-bottom: 1rem;
+        }
+        
+        .nlp-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-left: 1rem;
+        }
+        
+        /* 标签切换按钮样式 */
+        .tab-switch-container {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        .tab-switch-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.7);
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .tab-switch-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .tab-switch-btn:hover::before {
+            left: 100%;
+        }
+        
+        .tab-switch-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(102, 126, 234, 0.5);
+            color: rgba(255, 255, 255, 0.9);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .tab-switch-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: #667eea;
+            color: #ffffff;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.5);
+        }
+        
+        .tab-switch-btn.active .nlp-badge {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+        }
+        
+        .tab-content-panel {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .tab-switch-container {
+                flex-direction: column;
+                width: 100%;
+                gap: 0.5rem;
+            }
+            
+            .tab-switch-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .nav.d-flex {
+                flex-direction: column;
+                align-items: stretch !important;
+            }
+            
+            .nav.d-flex > div {
+                width: 100%;
+            }
+            
+            .tab-action-buttons {
+                order: 2;
+            }
+            
+            .email-tnav {
+                order: 3;
+                justify-content: center;
+            }
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .nlp-title {
+                font-size: 1.5rem;
+            }
+            
+            .task-card {
+                padding: 1rem;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .btn-analysis, .btn-delete {
+                width: 100%;
+            }
+        }
+        
+        /* 加载动画 */
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+        
+        .task-card.loading {
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        /* 图标样式优化 */
+        .icon-chart-line, .icon-star-shape-favorite, .icon-tag, .icon-link {
+            display: inline-block;
+        }
+        
+        /* 热门视频卡片样式 */
+        .video-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .video-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            border-color: rgba(102, 126, 234, 0.5);
+        }
+        
+        .video-thumbnail {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%; /* 16:9 比例 */
+            overflow: hidden;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.3);
+        }
+        
+        .video-thumbnail img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .video-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+            padding: 0.5rem;
+            display: flex;
+            justify-content: flex-end;
+        }
+        
+        .view-count {
+            color: white;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        
+        .video-info {
+            padding-left: 1.5rem;
+        }
+        
+        @media (max-width: 768px) {
+            .video-info {
+                padding-left: 0;
+                padding-top: 1rem;
+            }
+        }
+        
+        .video-title {
+            color: #ffffff;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+            line-height: 1.4;
+        }
+        
+        .video-title a {
+            color: #ffffff;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        
+        .video-title a:hover {
+            color: #667eea;
+        }
+        
+        .video-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 0.8rem;
+        }
+        
+        .meta-item {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        
+        .video-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .stat-item {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        
+        .video-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .video-actions .btn-crawl,
+        .video-actions .btn-analysis,
+        .video-actions .btn-view,
+        .video-actions .btn-view-danmaku {
+            flex: 0 0 auto;
+        }
+        
+        @media (max-width: 768px) {
+            .video-actions {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .video-actions .btn-crawl,
+            .video-actions .btn-analysis,
+            .video-actions .btn-view,
+            .video-actions .btn-view-danmaku {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+        
+        .btn-view {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border: none;
+            padding: 0.6rem 1.5rem;
+            color: white;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(79, 172, 254, 0.3);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+        }
+        
+        .btn-view:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(79, 172, 254, 0.5);
+            color: white;
+            text-decoration: none;
+        }
+        
+        .btn-crawl {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border: none;
+            padding: 0.6rem 1.5rem;
+            color: white;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(245, 87, 108, 0.3);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .btn-crawl:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 87, 108, 0.5);
+            color: white;
+            text-decoration: none;
+        }
+        
+        .btn-crawl:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-view-danmaku {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            border: none;
+            padding: 0.6rem 1.5rem;
+            color: white;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(67, 233, 123, 0.3);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .btn-view-danmaku:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(67, 233, 123, 0.5);
+            color: white;
+            text-decoration: none;
+        }
+        
+        /* 弹幕列表弹窗样式 */
+        .danmaku-modal .modal-content {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            max-height: 80vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .danmaku-modal .modal-body {
+            overflow-y: auto;
+            max-height: calc(80vh - 120px);
+            padding: 1.5rem;
+        }
+        
+        .danmaku-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            transition: all 0.3s ease;
+        }
+        
+        .danmaku-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(67, 233, 123, 0.5);
+            transform: translateX(5px);
+        }
+        
+        .danmaku-text {
+            color: #ffffff;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 0.5rem;
+            word-wrap: break-word;
+        }
+        
+        .danmaku-time {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        
+        .danmaku-empty {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .danmaku-empty-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+        
+        .danmaku-loading {
+            text-align: center;
+            padding: 2rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        
+        /* 响应式优化 */
+        /* 分页样式 */
+        .danmaku-pagination,
+        .task-pagination,
+        .video-pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem 0;
+            gap: 1rem;
+        }
+        
+        .danmaku-pagination button,
+        .task-pagination button,
+        .video-pagination button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 0.5rem 1.2rem;
+            color: white;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .danmaku-pagination button:hover:not(:disabled),
+        .task-pagination button:hover:not(:disabled),
+        .video-pagination button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.5);
+        }
+        
+        .danmaku-pagination button:disabled,
+        .task-pagination button:disabled,
+        .video-pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        /* 页码数字按钮样式 */
+        .page-numbers {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            margin: 0 1rem;
+        }
+        
+        .page-number-btn {
+            min-width: 2.5rem;
+            height: 2.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.8);
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .page-number-btn:hover:not(:disabled):not(.ellipsis) {
+            background: rgba(102, 126, 234, 0.3);
+            border-color: rgba(102, 126, 234, 0.5);
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+        
+        .page-number-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: #667eea;
+            color: #ffffff;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .page-number-btn.ellipsis {
+            background: transparent;
+            border: none;
+            cursor: default;
+            min-width: auto;
+            padding: 0 0.5rem;
+        }
+        
+        .page-number-btn.ellipsis:hover {
+            transform: none;
+            background: transparent;
+        }
+        
+        @media (max-width: 768px) {
+            .danmaku-modal .modal-dialog {
+                margin: 0.5rem;
+            }
+            
+            .danmaku-modal .modal-body {
+                max-height: calc(80vh - 100px);
+                padding: 1rem;
+            }
+            
+            .danmaku-item {
+                padding: 0.75rem;
+            }
+            
+            .danmaku-text {
+                font-size: 0.9rem;
+            }
+            
+            .danmaku-pagination,
+            .task-pagination,
+            .video-pagination {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            .page-numbers {
+                flex-wrap: wrap;
+                justify-content: center;
+                margin: 0.5rem 0;
+            }
+            
+            .page-number-btn {
+                min-width: 2rem;
+                height: 2rem;
+                font-size: 0.85rem;
+            }
+        }
+        
+        .danmaku-stats {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            padding: 0.75rem;
+            background: rgba(67, 233, 123, 0.1);
+            border-radius: 8px;
+            border-left: 3px solid #43e97b;
+        }
+        
+        /* 进度条样式 */
+        .progress-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .progress-container {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 2rem;
+            min-width: 400px;
+            max-width: 500px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+        
+        .progress-title {
+            color: #ffffff;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .progress-message {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            min-height: 1.5rem;
+        }
+        
+        .progress-bar-wrapper {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% {
+                transform: translateX(-100%);
+            }
+            100% {
+                transform: translateX(100%);
+            }
+        }
+        
+        .progress-percent {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.85rem;
+            text-align: right;
+            margin-top: 0.25rem;
+        }
+        
+        .progress-indeterminate {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-size: 200% 100%;
+            animation: indeterminate 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes indeterminate {
+            0% {
+                background-position: 200% 0;
+            }
+            100% {
+                background-position: -200% 0;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .progress-container {
+                min-width: 90%;
+                padding: 1.5rem;
+            }
+        }
+        
+        /* 修复视频列表显示不完整的问题 */
+        .tab-content-panel .email-mes-list {
+            padding: 1rem;
+            overflow-y: auto;
+            overflow-x: hidden;
+            box-sizing: border-box;
+        }
+        
+        .tab-content-panel .email-mes-list.sVH {
+            min-height: 400px;
+        }
+        
+        /* 确保视频卡片完整显示 */
+        .video-card {
+            margin-bottom: 1.5rem !important;
+            min-height: auto;
+            overflow: visible;
+        }
+        
+        .video-card:last-child {
+            margin-bottom: 1.5rem !important;
+        }
+        
+        /* 确保视频卡片内容区域完整 */
+        .video-card .row {
+            margin: 0;
+            width: 100%;
+        }
+        
+        .video-card .row > [class*="col-"] {
+            padding-left: 15px;
+            padding-right: 15px;
+        }
+        
+        /* 修复视频缩略图在小屏幕上的显示 */
+        @media (max-width: 768px) {
+            .video-card .row.no-gutters > [class*="col-"] {
+                padding-left: 0;
+                padding-right: 0;
+            }
+            
+            .video-thumbnail {
+                margin-bottom: 1rem;
+            }
+            
+            .video-info {
+                padding-left: 0 !important;
+                padding-top: 1rem;
+            }
+        }
+        
+        /* 确保视频信息区域完整显示 */
+        .video-info {
+            padding: 0;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        
+        @media (min-width: 768px) {
+            .video-info {
+                padding-left: 1.5rem;
+            }
+        }
+        
+        /* 确保视频统计信息和操作按钮完整显示 */
+        .video-stats,
+        .video-actions {
+            width: 100%;
+            flex-wrap: wrap;
+        }
+        
+        .video-meta {
+            flex-wrap: wrap;
+        }
+    </style>
+    <!--[if lt IE 9]>
+    <script src="http://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
+    <script src="http://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
+    <![endif]-->
+</head>
+<body class="body">
+
+<!-- main -->
+<main id="app">
+    <!-- 用户信息栏 -->
+    {% verbatim %}
+    <div class="user-info-bar">
+        <span class="user-info-text">当前用户：</span>
+        <span class="user-name">{{ userss || '加载中...' }}</span>
+        <button class="logout-btn" @click="logout">
+            <span class="icon-close"></span>
+            退出
+        </button>
+    </div>
+    {% endverbatim %}
+
+
+    <!-- main content -->
+    <div class="main-container">
+        <div class="overflow-hidden">
+            <!-- 自然语言分析处理主页 -->
+            <div id="Email" class="!page-content-fl">
+                <!-- 专业标题区域 -->
+                <div class="nlp-header">
+                    <div class="container-fluid">
+                        <h1 class="nlp-title">
+                            <i class="icon-chart-line"></i> B站用户行为数据分析系统
+                        </h1>
+                        <p class="nlp-subtitle">智能分析 · 数据挖掘 · 情感识别</p>
+                    </div>
+                </div>
+                
+                <div class="container-fluid p-0">
+                    <div class="row no-gutters panel-top-line">
+                        <div class="col-lg-12 panel-header-oly px-6">
+                            <div class="email-box">
+                                <header>
+                                    <div class="nav d-flex align-items-center py-4">
+                                        <div class="d-flex align-items-center w-100 pl-lg-0 flex-wrap">
+                                            <div class="tab-switch-container">
+                                                <button class="tab-switch-btn" :class="{ active: activeTab === 'tasks' }" @click="switchTab('tasks')">
+                                                    <span class="icon-document-file mr-2"></span>
+                                                    任务列表
+                                                    <span class="nlp-badge ml-2">自定义标题爬取指定视频弹幕</span>
+                                                </button>
+                                                <button class="tab-switch-btn" :class="{ active: activeTab === 'videos' }" @click="switchTab('videos')">
+                                                    <span class="icon-video mr-2"></span>
+                                                    综合视频
+                                                    <span class="nlp-badge ml-2">B站综合视频榜单视频数据</span>
+                                                </button>
+                                            </div>
+                                            <!-- 根据标签页显示不同的操作按钮 -->
+                                            <div class="tab-action-buttons ml-auto d-flex align-items-center">
+                                                <!-- 搜索组件 -->
+                                                <div class="search-container">
+                                                    <div class="search-input-wrapper">
+                                                        <input 
+                                                            type="text" 
+                                                            class="search-input" 
+                                                            v-model="searchKeyword" 
+                                                            @input="handleSearch"
+                                                            @keyup.enter="performSearch"
+                                                            placeholder="搜索视频或任务..."
+                                                        />
+                                                        <button class="search-btn" @click="performSearch" title="搜索">
+                                                            <span class="icon-search"></span>
+                                                        </button>
+                                                        <button 
+                                                            v-if="searchKeyword" 
+                                                            class="search-clear-btn" 
+                                                            @click="clearSearch" 
+                                                            title="清除搜索"
+                                                        >
+                                                            <span class="icon-close"></span>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <!-- 任务列表标签页显示：添加弹幕爬取任务 -->
+                                                <button v-if="activeTab === 'tasks'" class="add-task-btn" data-toggle="modal" data-target="#exampleModal">
+                                                    <span class="icon-plus-addition-sign-circle"></span>
+                                                    弹幕爬取
+                                                </button>
+                                                <!-- 综合视频标签页显示：爬取综合热门 -->
+                                                <button v-if="activeTab === 'videos'" class="popular-crawl-btn" data-toggle="modal" data-target="#popularModal">
+                                                    <span class="icon-fire"></span>
+                                                    视频爬取
+                                                </button>
+                                            </div>
+                                            <div class="email-tnav d-flex align-items-center ml-3">
+                                                <div class="ml-4 ml-md-6">
+                                                    <a href="#" class="text-warning" @click="refreshCurrentTab()" title="刷新列表">
+                                                        <span class="icon-refresh-page-arrow"></span>
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </header>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="row no-gutters panel-top-line">
+                                <div class="col-lg-12 pl-lg-0">
+                                    <div>
+                                        <!-- 任务列表内容 -->
+                                        <div v-show="activeTab === 'tasks'" class="tab-content-panel">
+                                            <div class="row">
+                                                <div class="col-12">
+                                                    <div class="email-mes-list sVH" data-scrollbar="tab">
+                                                        <!-- 任务卡片列表 -->
+                                                        {% verbatim %}
+                                                        <div v-if="filteredTaskList.length > 0">
+                                                            <div class="task-card" v-for="(item,key) in paginatedTaskList" :key="key">
+                                                                <div class="d-flex align-items-start justify-content-between flex-wrap">
+                                                                    <div class="flex-grow-1">
+                                                                        <div class="task-name">
+                                                                            <span class="icon-star-shape-favorite text-warning mr-2"></span>
+                                                                            {{ item.name }}
+                                                                        </div>
+                                                                        <div class="mt-2">
+                                                                            <span class="task-cid">
+                                                                                <i class="icon-tag mr-1"></i>
+                                                                                CID: {{ item.cid }}
+                                                                            </span>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="action-buttons" id="btnlist">
+                                                                        <button class="btn-analysis" @click="analysis(item.cid)">
+                                                                            <span class="icon-chart-line mr-1"></span>
+                                                                            开始分析
+                                                                        </button>
+                                                                        <button class="btn-delete" @click="delete_d(item.cid)">
+                                                                            <span class="icon-waste-can mr-1"></span>
+                                                                            删除任务
+                                                                        </button>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        <!-- 搜索无结果提示 -->
+                                                        <div v-else-if="searchKeyword && p_list.length > 0" class="empty-state">
+                                                            <div class="empty-state-icon">
+                                                                <span class="icon-search"></span>
+                                                            </div>
+                                                            <h5 class="text-light mb-2">未找到匹配的任务</h5>
+                                                            <p class="mb-4">搜索关键词："{{ searchKeyword }}"</p>
+                                                            <button class="add-task-btn" @click="clearSearch">
+                                                                <span class="icon-close mr-1"></span>
+                                                                清除搜索
+                                                            </button>
+                                                        </div>
+                                                        
+                                                        <!-- 空状态 -->
+                                                        <div v-else-if="p_list.length === 0" class="empty-state">
+                                                            <div class="empty-state-icon">
+                                                                <span class="icon-document-file"></span>
+                                                            </div>
+                                                            <h5 class="text-light mb-2">暂无任务数据</h5>
+                                                            <p class="mb-4">点击"弹幕爬取"按钮添加新的爬取任务</p>
+                                                            <button class="add-task-btn" data-toggle="modal" data-target="#exampleModal">
+                                                                <span class="icon-plus-addition-sign-circle"></span>
+                                                                添加任务
+                                                            </button>
+                                                        </div>
+                                                        
+                                                        <!-- 任务列表分页控件 -->
+                                                        <div class="task-pagination" v-if="taskTotalPages > 1">
+                                                            <button class="btn btn-sm btn-secondary" @click="taskCurrentPage = Math.max(1, taskCurrentPage - 1)" :disabled="taskCurrentPage === 1">
+                                                                <span class="icon-arrow-left"></span> 上一页
+                                                            </button>
+                                                            <div class="page-numbers">
+                                                                <button 
+                                                                    v-for="(page, index) in taskPageNumbers" 
+                                                                    :key="index"
+                                                                    class="page-number-btn"
+                                                                    :class="{ active: page === taskCurrentPage, ellipsis: page === '...' }"
+                                                                    @click="page !== '...' && (taskCurrentPage = page)"
+                                                                    :disabled="page === '...'"
+                                                                >
+                                                                    {{ page }}
+                                                                </button>
+                                                            </div>
+                                                            <button class="btn btn-sm btn-secondary" @click="taskCurrentPage = Math.min(taskTotalPages, taskCurrentPage + 1)" :disabled="taskCurrentPage === taskTotalPages">
+                                                                下一页 <span class="icon-arrow-right"></span>
+                                                            </button>
+                                                            <span class="mx-3" style="color: rgba(255, 255, 255, 0.8);">
+                                                                (共 {{ filteredTaskList.length }} 条
+                                                                <span v-if="searchKeyword">，搜索到 {{ filteredTaskList.length }} 条</span>)
+                                                            </span>
+                                                        </div>
+                                                        
+                                                        {% endverbatim %}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- 综合视频内容 -->
+                                        <div v-show="activeTab === 'videos'" class="tab-content-panel">
+                                            <div class="row">
+                                                <div class="col-12">
+                                                    <div class="email-mes-list sVH" data-scrollbar="tab">
+                                                        <!-- 热门视频卡片列表 -->
+                                                        {% verbatim %}
+                                                        <div v-if="filteredVideoList.length > 0" style="padding: 0.5rem 0;">
+                                                            <div class="video-card" v-for="(video, index) in paginatedVideoList" :key="index">
+                                                                <div class="row no-gutters">
+                                                                    <div class="col-md-3 col-lg-2">
+                                                                        <div class="video-thumbnail">
+                                                                            <img :src="video.pic" :alt="video.title" 
+                                                                                 @error="handleImageError($event)">
+                                                                            <div class="video-overlay">
+                                                                                <span class="view-count">
+                                                                                    <i class="icon-eye"></i>
+                                                                                    {{ formatNumber(video.view) }}
+                                                                                </span>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-md-9 col-lg-10">
+                                                                        <div class="video-info" style="width: 100%;">
+                                                                            <h6 class="video-title">
+                                                                                <a :href="video.short_link_v2" target="_blank" class="text-white">
+                                                                                    {{ video.title }}
+                                                                                </a>
+                                                                            </h6>
+                                                                            <div class="video-meta">
+                                                                                <span class="meta-item">
+                                                                                    <i class="icon-user"></i>
+                                                                                    {{ video.owner_name || '未知' }}
+                                                                                </span>
+                                                                                <span class="meta-item" v-if="video.tname">
+                                                                                    <i class="icon-tag"></i>
+                                                                                    {{ video.tname }}
+                                                                                </span>
+                                                                                <span class="meta-item">
+                                                                                    <i class="icon-bubbles"></i>
+                                                                                    CID: {{ video.cid }}
+                                                                                </span>
+                                                                            </div>
+                                                                            <div class="video-stats">
+                                                                                <span class="stat-item">
+                                                                                    <i class="icon-bubbles-2"></i>
+                                                                                    弹幕: {{ formatNumber(video.danmaku) }}
+                                                                                </span>
+                                                                                <span class="stat-item">
+                                                                                    <i class="icon-heart"></i>
+                                                                                    点赞: {{ formatNumber(video.like) }}
+                                                                                </span>
+                                                                                <span class="stat-item">
+                                                                                    <i class="icon-chat-bubble"></i>
+                                                                                    评论: {{ formatNumber(video.reply) }}
+                                                                                </span>
+                                                                                <span class="stat-item">
+                                                                                    <i class="icon-star-shape-favorite"></i>
+                                                                                    收藏: {{ formatNumber(video.favorite) }}
+                                                                                </span>
+                                                                                <span class="stat-item">
+                                                                                    <i class="icon-coin-dollar"></i>
+                                                                                    投币: {{ formatNumber(video.coin) }}
+                                                                                </span>
+                                                                                <span class="stat-item">
+                                                                                    <i class="icon-share"></i>
+                                                                                    分享: {{ formatNumber(video.share) }}
+                                                                                </span>
+                                                                            </div>
+                                                                            <div class="video-actions mt-3">
+                                                                                <button class="btn-crawl" @click="crawlDanmaku(video)" :disabled="video.crawling">
+                                                                                    <span class="icon-download mr-1"></span>
+                                                                                    <span v-if="!video.crawling">爬取弹幕</span>
+                                                                                    <span v-else>爬取中...</span>
+                                                                                </button>
+                                                                                <button class="btn-view-danmaku" @click="viewDanmaku(video.cid, video.title)">
+                                                                                    <span class="icon-eye mr-1"></span>
+                                                                                    查看弹幕
+                                                                                </button>
+                                                                                <button class="btn-analysis" @click="analysis(video.cid)">
+                                                                                    <span class="icon-chart-line mr-1"></span>
+                                                                                    分析数据
+                                                                                </button>
+                                                                                <a :href="video.short_link_v2" target="_blank" class="btn-view">
+                                                                                    <span class="icon-link mr-1"></span>
+                                                                                    查看视频
+                                                                                </a>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        <!-- 视频列表分页控件 -->
+                                                        <div class="video-pagination" v-if="videoTotalPages > 1">
+                                                            <button class="btn btn-sm btn-secondary" @click="videoCurrentPage = Math.max(1, videoCurrentPage - 1)" :disabled="videoCurrentPage === 1">
+                                                                <span class="icon-arrow-left"></span> 上一页
+                                                            </button>
+                                                            <div class="page-numbers">
+                                                                <button 
+                                                                    v-for="(page, index) in videoPageNumbers" 
+                                                                    :key="index"
+                                                                    class="page-number-btn"
+                                                                    :class="{ active: page === videoCurrentPage, ellipsis: page === '...' }"
+                                                                    @click="page !== '...' && (videoCurrentPage = page)"
+                                                                    :disabled="page === '...'"
+                                                                >
+                                                                    {{ page }}
+                                                                </button>
+                                                            </div>
+                                                            <button class="btn btn-sm btn-secondary" @click="videoCurrentPage = Math.min(videoTotalPages, videoCurrentPage + 1)" :disabled="videoCurrentPage === videoTotalPages">
+                                                                下一页 <span class="icon-arrow-right"></span>
+                                                            </button>
+                                                            <span class="mx-3" style="color: rgba(255, 255, 255, 0.8);">
+                                                                (共 {{ filteredVideoList.length }} 条
+                                                                <span v-if="searchKeyword">，搜索到 {{ filteredVideoList.length }} 条</span>)
+                                                            </span>
+                                                        </div>
+                                                        <!-- 搜索无结果提示 -->
+                                                        <div v-else-if="searchKeyword && popular_videos.length > 0" class="empty-state">
+                                                            <div class="empty-state-icon">
+                                                                <span class="icon-search"></span>
+                                                            </div>
+                                                            <h5 class="text-light mb-2">未找到匹配的视频</h5>
+                                                            <p class="mb-4">搜索关键词："{{ searchKeyword }}"</p>
+                                                            <button class="popular-crawl-btn" @click="clearSearch">
+                                                                <span class="icon-close mr-1"></span>
+                                                                清除搜索
+                                                            </button>
+                                                        </div>
+                                                        
+                                                        <!-- 空状态 -->
+                                                        <div v-else-if="popular_videos.length === 0" class="empty-state">
+                                                            <div class="empty-state-icon">
+                                                                <span class="icon-video"></span>
+                                                            </div>
+                                                            <h5 class="text-light mb-2">暂无热门视频数据</h5>
+                                                            <p class="mb-4">点击"爬取综合热门"按钮获取B站热门视频数据</p>
+                                                            <button class="popular-crawl-btn" data-toggle="modal" data-target="#popularModal">
+                                                                <span class="icon-fire"></span>
+                                                                开始爬取
+                                                            </button>
+                                                        </div>
+                                                        {% endverbatim %}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <!-- /.email -->
+
+            <!-- footer -->
+            <footer id="footer" class="footer">
+                <div class="container-fluid">
+                    <div class="row gutters-y align-items-center">
+                        <div class="col-md-6 col-lg-5">
+
+                        </div>
+                        <div class="col-md-6 col-lg-7 order-lg-last d-none d-md-block">
+                            <div class="nav nav-bold-style justify-content-end text-uppercase px-2">
+                                <a class="nav-link" href="#">Terms of use</a>
+                                <a class="nav-link" href="#">Privacy Policy</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+            <!-- /.footer -->
+        </div>
+    </div>
+
+
+    <!-- Modal -->
+    <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true"
+         style="margin-top: 200px;">
+
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">
+                        <span class="icon-plus-addition-sign-circle mr-2"></span>
+                        添加弹幕爬取任务
+                    </h5>
+                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="form-group">
+                            <label for="recipient-name" class="col-form-label">
+                                <span class="icon-tag mr-1"></span>
+                                任务标签:
+                            </label>
+                            <input type="text" class="form-control" id="recipient-name" v-model="p_name" 
+                                   placeholder="请输入任务名称，如：某视频弹幕分析">
+                        </div>
+                        <div class="form-group">
+                            <label for="message-text" class="col-form-label">
+                                <span class="icon-link mr-1"></span>
+                                视频CID:
+                            </label>
+                            <input class="form-control" id="message-text" v-model="cid" 
+                                   placeholder="请输入B站视频的CID编号">
+                        </div>
+                        <div class="form-group" style="margin-top: 20px">
+                            <div class="alert alert-info" style="background: rgba(102, 126, 234, 0.2); border: 1px solid rgba(102, 126, 234, 0.3); color: rgba(255, 255, 255, 0.9);">
+                                <span class="icon-info-circle mr-2"></span>
+                                <strong>获取CID教程：</strong>
+                                <a href="https://www.bilibili.com/read/cv23818560/?jump_opus=1" target="_blank" 
+                                   style="color: #667eea; text-decoration: underline;">
+                                    点击链接查看详细教程
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" @click="touch">
+                        <span class="icon-check-mark mr-1"></span>
+                        确认提交
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 爬取综合热门 Modal -->
+    <div class="modal fade" id="popularModal" tabindex="-1" aria-labelledby="popularModalLabel" aria-hidden="true"
+         style="margin-top: 200px;">
+
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="popularModalLabel">
+                        <span class="icon-fire mr-2"></span>
+                        爬取B站综合热门视频
+                    </h5>
+                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="form-group">
+                            <label for="pages-input" class="col-form-label">
+                                <span class="icon-document-file mr-1"></span>
+                                爬取页数:
+                            </label>
+                            <input type="number" class="form-control" id="pages-input" v-model="popular_pages" 
+                                   min="1" max="50" placeholder="请输入要爬取的页数（每页20个视频）">
+                            <small class="form-text" style="color: rgba(255, 255, 255, 0.6); margin-top: 0.5rem;">
+                                默认5页，每页包含20个热门视频，建议不要超过10页
+                            </small>
+                        </div>
+                        <div class="form-group" style="margin-top: 20px">
+                            <div class="alert alert-info" style="background: rgba(102, 126, 234, 0.2); border: 1px solid rgba(102, 126, 234, 0.3); color: rgba(255, 255, 255, 0.9);">
+                                <span class="icon-info-circle mr-2"></span>
+                                <strong>说明：</strong>此功能将自动爬取B站综合热门视频数据，包括封面、标题、CID、播放数、弹幕数等完整信息。
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" @click="crawl_popular" :disabled="crawling">
+                        <span class="icon-check-mark mr-1"></span>
+                        <span v-if="!crawling">开始爬取</span>
+                        <span v-else>爬取中...</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 查看弹幕列表 Modal -->
+    <div class="modal fade danmaku-modal" id="danmakuModal" tabindex="-1" aria-labelledby="danmakuModalLabel" aria-hidden="true"
+         style="margin-top: 100px;">
+
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    {% verbatim %}
+                    <h5 class="modal-title" id="danmakuModalLabel">
+                        <span class="icon-eye mr-2"></span>
+                        <span v-if="currentDanmakuTitle">弹幕列表 - {{ currentDanmakuTitle }}</span>
+                        <span v-else>弹幕列表</span>
+                    </h5>
+                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close" @click="closeDanmakuModal">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    {% endverbatim %}
+                </div>
+                <div class="modal-body">
+                    {% verbatim %}
+                    <!-- 统计信息 -->
+                    <div v-if="danmakuList.length > 0" class="danmaku-stats">
+                        <span class="icon-document-file mr-2"></span>
+                        共 <strong>{{ danmakuList.length }}</strong> 条弹幕
+                    </div>
+                    
+                    <!-- 加载中 -->
+                    <div v-if="danmakuLoading" class="danmaku-loading">
+                        <span class="icon-refresh-page-arrow" style="animation: spin 1s linear infinite;"></span>
+                        <p class="mt-2">正在加载弹幕列表...</p>
+                    </div>
+                    
+                    <!-- 弹幕列表 -->
+                    <div v-else-if="danmakuList.length > 0">
+                        <div class="danmaku-item" v-for="(danmaku, index) in paginatedDanmakuList" :key="index">
+                            <div class="danmaku-text">{{ danmaku.text }}</div>
+                            <div class="danmaku-time">
+                                <i class="icon-clock"></i>
+                                {{ danmaku.time }}
+                            </div>
+                        </div>
+                        
+                        <!-- 分页控件 -->
+                        <div class="danmaku-pagination mt-3" v-if="danmakuTotalPages > 1">
+                            <button class="btn btn-sm btn-secondary" @click="danmakuCurrentPage = Math.max(1, danmakuCurrentPage - 1)" :disabled="danmakuCurrentPage === 1">
+                                <span class="icon-arrow-left"></span> 上一页
+                            </button>
+                            <span class="mx-3" style="color: rgba(255, 255, 255, 0.8);">
+                                第 {{ danmakuCurrentPage }} / {{ danmakuTotalPages }} 页
+                            </span>
+                            <button class="btn btn-sm btn-secondary" @click="danmakuCurrentPage = Math.min(danmakuTotalPages, danmakuCurrentPage + 1)" :disabled="danmakuCurrentPage === danmakuTotalPages">
+                                下一页 <span class="icon-arrow-right"></span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- 空状态 -->
+                    <div v-else class="danmaku-empty">
+                        <div class="danmaku-empty-icon">
+                            <span class="icon-document-file"></span>
+                        </div>
+                        <h5 class="text-light mb-2">暂无弹幕数据</h5>
+                        <p class="mb-4">该视频还没有爬取过弹幕，请先点击"爬取弹幕"按钮</p>
+                    </div>
+                    {% endverbatim %}
+                </div>
+                <div class="modal-footer">
+                    {% verbatim %}
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal" @click="closeDanmakuModal">关闭</button>
+                    {% endverbatim %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 进度条弹窗 -->
+    {% verbatim %}
+    <div v-if="showProgress" class="progress-overlay">
+        <div class="progress-container">
+            <div class="progress-title">
+                <span class="icon-refresh-page-arrow" style="animation: spin 1s linear infinite;"></span>
+                <span v-if="progressType === 'danmaku'">正在爬取弹幕</span>
+                <span v-else-if="progressType === 'popular'">正在爬取热门视频</span>
+                <span v-else>处理中...</span>
+            </div>
+            <div class="progress-message">{{ progressMessage || '请稍候，正在处理中...' }}</div>
+            <div class="progress-bar-wrapper">
+                <div class="progress-bar" :style="{ width: progressPercent + '%' }" v-if="progressPercent > 0"></div>
+                <div class="progress-bar progress-indeterminate" v-else style="width: 100%;"></div>
+            </div>
+            <div class="progress-percent" v-if="progressPercent > 0">{{ progressPercent }}%</div>
+        </div>
+    </div>
+    {% endverbatim %}
+
+    <!-- /.main content -->
+</main>
+<!-- /.main -->
+
+
+<!-- preloader -->
+<div class="preloaderWrapper"></div>
+
+<!-- jQuery -->
+<script src="/static/assets/js/jquery.min.js"></script>
+
+<!-- Bootstrap -->
+<script src="/static/assets/js/bootstrap.min.js"></script>
+
+<!-- User JS -->
+<script src="/static/assets/js/scripts.js"></script>
+
+<!-- Main JS -->
+<script src="/static/assets/js/main.js" id="_mainJS" data-plugins="load"></script>
+
+<!-- Modules -->
+<script src="/static/assets/js/modules.js"></script>
+
+</body>
+</html>
+<script src="https://cdn.staticfile.org/vue/2.2.2/vue.min.js"></script>
+<script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+<script>
+    var vm = new Vue({
+        el: '#app',
+        data: {
+            p_name: "",
+            cid: "",
+            p_list: [],
+            popular_pages: 5,
+            crawling: false,
+            popular_videos: [],
+            activeTab: 'tasks', // 默认显示任务列表
+            userss: '', // 当前用户名
+            danmakuList: [], // 弹幕列表
+            danmakuLoading: false, // 弹幕加载状态
+            currentDanmakuTitle: '', // 当前查看弹幕的视频标题
+            danmakuCurrentPage: 1, // 弹幕列表当前页
+            danmakuPageSize: 10, // 弹幕列表每页数量
+            // 任务列表分页
+            taskCurrentPage: 1, // 任务列表当前页
+            taskPageSize: 10, // 任务列表每页数量
+            // 视频列表分页
+            videoCurrentPage: 1, // 视频列表当前页
+            videoPageSize: 10, // 视频列表每页数量
+            // 进度条相关
+            showProgress: false, // 是否显示进度条
+            progressMessage: '', // 进度提示信息
+            progressPercent: 0, // 进度百分比
+            progressType: '', // 进度类型：'danmaku' 或 'popular'
+            // 搜索相关
+            searchKeyword: '', // 搜索关键词
+        },
+        computed: {
+            // 过滤任务列表
+            filteredTaskList() {
+                if (!this.searchKeyword || this.searchKeyword.trim() === '') {
+                    return this.p_list;
+                }
+                const keyword = this.searchKeyword.toLowerCase().trim();
+                return this.p_list.filter(item => {
+                    // 搜索任务名称和CID
+                    const name = (item.name || '').toLowerCase();
+                    const cid = (item.cid || '').toString().toLowerCase();
+                    return name.includes(keyword) || cid.includes(keyword);
+                });
+            },
+            // 过滤视频列表
+            filteredVideoList() {
+                if (!this.searchKeyword || this.searchKeyword.trim() === '') {
+                    return this.popular_videos;
+                }
+                const keyword = this.searchKeyword.toLowerCase().trim();
+                return this.popular_videos.filter(video => {
+                    // 搜索视频标题、UP主名称、分区名称、CID
+                    const title = (video.title || '').toLowerCase();
+                    const owner = (video.owner_name || '').toLowerCase();
+                    const tname = (video.tname || '').toLowerCase();
+                    const cid = (video.cid || '').toString().toLowerCase();
+                    return title.includes(keyword) || 
+                           owner.includes(keyword) || 
+                           tname.includes(keyword) || 
+                           cid.includes(keyword);
+                });
+            },
+            // 任务列表分页
+            paginatedTaskList() {
+                const start = (this.taskCurrentPage - 1) * this.taskPageSize;
+                const end = start + this.taskPageSize;
+                return this.filteredTaskList.slice(start, end);
+            },
+            taskTotalPages() {
+                return Math.ceil(this.filteredTaskList.length / this.taskPageSize);
+            },
+            // 视频列表分页
+            paginatedVideoList() {
+                const start = (this.videoCurrentPage - 1) * this.videoPageSize;
+                const end = start + this.videoPageSize;
+                return this.filteredVideoList.slice(start, end);
+            },
+            videoTotalPages() {
+                return Math.ceil(this.filteredVideoList.length / this.videoPageSize);
+            },
+            // 弹幕列表分页
+            paginatedDanmakuList() {
+                const start = (this.danmakuCurrentPage - 1) * this.danmakuPageSize;
+                const end = start + this.danmakuPageSize;
+                return this.danmakuList.slice(start, end);
+            },
+            danmakuTotalPages() {
+                return Math.ceil(this.danmakuList.length / this.danmakuPageSize);
+            },
+            // 计算显示的页码范围
+            taskPageNumbers() {
+                return this.getPageNumbers(this.taskCurrentPage, this.taskTotalPages);
+            },
+            videoPageNumbers() {
+                return this.getPageNumbers(this.videoCurrentPage, this.videoTotalPages);
+            },
+            danmakuPageNumbers() {
+                return this.getPageNumbers(this.danmakuCurrentPage, this.danmakuTotalPages);
+            },
+        },
+        created() {
+             // 判断是否已经登录
+            this.userss = sessionStorage.getItem("username");
+            if (this.userss == null) {
+                alert("抱歉，您还未登录");
+                window.location.href = "http://127.0.0.1:8000/login/"
+            }
+
+            this.get_list()
+            this.get_popular_videos()
+
+        },
+        methods: {
+            // 计算页码范围（最多显示10个页码）
+            getPageNumbers(currentPage, totalPages) {
+                const maxPages = 10;
+                const pages = [];
+                
+                if (totalPages <= maxPages) {
+                    // 如果总页数小于等于10，显示所有页码
+                    for (let i = 1; i <= totalPages; i++) {
+                        pages.push(i);
+                    }
+                } else {
+                    // 如果总页数大于10，智能显示页码
+                    let startPage = Math.max(1, currentPage - Math.floor(maxPages / 2));
+                    let endPage = Math.min(totalPages, startPage + maxPages - 1);
+                    
+                    // 如果接近末尾，调整起始页
+                    if (endPage - startPage < maxPages - 1) {
+                        startPage = Math.max(1, endPage - maxPages + 1);
+                    }
+                    
+                    // 添加第一页
+                    if (startPage > 1) {
+                        pages.push(1);
+                        if (startPage > 2) {
+                            pages.push('...');
+                        }
+                    }
+                    
+                    // 添加中间页码
+                    for (let i = startPage; i <= endPage; i++) {
+                        pages.push(i);
+                    }
+                    
+                    // 添加最后一页
+                    if (endPage < totalPages) {
+                        if (endPage < totalPages - 1) {
+                            pages.push('...');
+                        }
+                        pages.push(totalPages);
+                    }
+                }
+                
+                return pages;
+            },
+
+            // 获取数据
+            get_list() {
+                axios.get('/api/list', {}).then(response => {
+                    this.p_list = response.data.data
+                }).catch(error => {
+                    console.log(error)
+                    alert("请求异常")
+                })
+            },
+
+
+            // 分析
+            analysis(index){
+                sessionStorage.setItem("text_id",index)
+                window.location.href = "/res"
+            },
+
+            // 提交
+            touch() {
+                if (!this.p_name || !this.cid) {
+                    alert("请填写任务名称和CID")
+                    return
+                }
+                
+                // 显示进度条
+                this.showProgress = true
+                this.progressType = 'danmaku'
+                this.progressMessage = '正在爬取弹幕数据，请稍候...'
+                this.progressPercent = 0
+                
+                // 模拟进度更新
+                const progressInterval = setInterval(() => {
+                    if (this.progressPercent < 90) {
+                        this.progressPercent += Math.random() * 10
+                        if (this.progressPercent > 90) {
+                            this.progressPercent = 90
+                        }
+                    }
+                }, 300)
+                
+                axios.post('/api/touch', {
+                    name: this.p_name,
+                    cid: this.cid
+                }).then(response => {
+                    clearInterval(progressInterval)
+                    this.progressPercent = 100
+                    this.progressMessage = '爬取成功！'
+                    
+                    setTimeout(() => {
+                        this.showProgress = false
+                        this.progressPercent = 0
+                        this.progressMessage = ''
+                        this.get_list()
+                        this.p_name = ""
+                        this.cid = ""
+                        // 关闭模态框
+                        $('#exampleModal').modal('hide')
+                    }, 500)
+                }).catch(error => {
+                    clearInterval(progressInterval)
+                    this.progressMessage = '爬取失败：' + (error.response?.data?.message || error.message)
+                    this.progressPercent = 0
+                    
+                    setTimeout(() => {
+                        this.showProgress = false
+                        this.progressPercent = 0
+                        this.progressMessage = ''
+                    }, 2000)
+                    console.log(error)
+                })
+            },
+
+            //  删除
+            delete_d(index) {
+                axios.post('/api/delete', {
+                    text_id: index,
+                }).then(response => {
+                    alert("删除成功")
+                    this.get_list()
+                }).catch(error => {
+                    console.log(error)
+                    alert("请求异常")
+                })
+
+            },
+
+            // 爬取综合热门
+            crawl_popular() {
+                if (!this.popular_pages || this.popular_pages < 1) {
+                    alert("请输入有效的页数（至少1页）")
+                    return
+                }
+                
+                if (this.popular_pages > 50) {
+                    alert("页数不能超过50页")
+                    return
+                }
+                
+                // 显示进度条
+                this.showProgress = true
+                this.progressType = 'popular'
+                this.progressMessage = `正在爬取 ${this.popular_pages} 页热门视频数据，请稍候...`
+                this.progressPercent = 0
+                this.crawling = true
+                
+                // 模拟进度更新
+                const progressInterval = setInterval(() => {
+                    if (this.progressPercent < 90) {
+                        this.progressPercent += Math.random() * 5
+                        if (this.progressPercent > 90) {
+                            this.progressPercent = 90
+                        }
+                        // 更新提示信息
+                        const currentPage = Math.floor((this.progressPercent / 90) * this.popular_pages)
+                        this.progressMessage = `正在爬取第 ${currentPage + 1} / ${this.popular_pages} 页...`
+                    }
+                }, 500)
+                
+                axios.post('/api/popular_crawl', {
+                    pages: this.popular_pages
+                }).then(response => {
+                    clearInterval(progressInterval)
+                    this.crawling = false
+                    this.progressPercent = 100
+                    
+                    if (response.data.code === 200) {
+                        this.progressMessage = response.data.message || '爬取成功！'
+                        
+                        setTimeout(() => {
+                            this.showProgress = false
+                            this.progressPercent = 0
+                            this.progressMessage = ''
+                            // 关闭模态框
+                            $('#popularModal').modal('hide')
+                            // 重置页数
+                            this.popular_pages = 5
+                            // 刷新热门视频列表
+                            this.get_popular_videos()
+                        }, 800)
+                    } else {
+                        this.progressMessage = '爬取失败：' + (response.data.message || '未知错误')
+                        this.progressPercent = 0
+                        
+                        setTimeout(() => {
+                            this.showProgress = false
+                            this.progressPercent = 0
+                            this.progressMessage = ''
+                        }, 2000)
+                    }
+                }).catch(error => {
+                    clearInterval(progressInterval)
+                    this.crawling = false
+                    this.progressMessage = '请求异常：' + (error.response?.data?.message || error.message)
+                    this.progressPercent = 0
+                    
+                    setTimeout(() => {
+                        this.showProgress = false
+                        this.progressPercent = 0
+                        this.progressMessage = ''
+                    }, 2000)
+                    console.log(error)
+                })
+            },
+
+            // 获取热门视频列表
+            get_popular_videos() {
+                // 传递page_size=0表示获取所有数据，由前端进行分页
+                axios.get('/api/popular_video_list', {
+                    params: {
+                        page: 1,
+                        page_size: 0  // 0表示获取所有数据
+                    }
+                }).then(response => {
+                    if (response.data.code === 200) {
+                        // 为每个视频对象初始化 crawling 属性，确保响应式
+                        const videos = (response.data.data || []).map(video => {
+                            return {
+                                ...video,
+                                crawling: false
+                            }
+                        })
+                        this.popular_videos = videos
+                        // 重置分页到第一页
+                        this.videoCurrentPage = 1
+                    } else {
+                        console.log("获取热门视频列表失败")
+                        this.popular_videos = []
+                    }
+                }).catch(error => {
+                    console.log(error)
+                    this.popular_videos = []
+                })
+            },
+
+            // 格式化数字
+            formatNumber(num) {
+                if (!num) return '0'
+                if (num >= 10000) {
+                    return (num / 10000).toFixed(1) + '万'
+                }
+                return num.toString()
+            },
+
+            // 处理图片加载错误
+            handleImageError(event) {
+                event.target.src = '/static/assets/img/logo.png'
+            },
+
+            // 爬取弹幕
+            crawlDanmaku(video) {
+                if (!video.cid) {
+                    alert("视频CID不存在，无法爬取弹幕")
+                    return
+                }
+                
+                // 设置爬取状态
+                this.$set(video, 'crawling', true)
+                
+                // 显示进度条
+                this.showProgress = true
+                this.progressType = 'danmaku'
+                this.progressMessage = `正在爬取视频"${video.title}"的弹幕数据，请稍候...`
+                this.progressPercent = 0
+                
+                // 使用视频标题作为任务名称，如果标题太长则截取
+                const taskName = video.title && video.title.length > 50 
+                    ? video.title.substring(0, 50) + '...' 
+                    : (video.title || '弹幕爬取任务')
+                
+                // 模拟进度更新
+                const progressInterval = setInterval(() => {
+                    if (this.progressPercent < 90) {
+                        this.progressPercent += Math.random() * 10
+                        if (this.progressPercent > 90) {
+                            this.progressPercent = 90
+                        }
+                    }
+                }, 300)
+                
+                axios.post('/api/touch', {
+                    name: taskName,
+                    cid: video.cid
+                }).then(response => {
+                    clearInterval(progressInterval)
+                    this.$set(video, 'crawling', false)
+                    this.progressPercent = 100
+                    
+                    if (response.data.code === 200) {
+                        this.progressMessage = '弹幕爬取成功！您可以在任务列表中查看并分析该视频的弹幕。'
+                        
+                        setTimeout(() => {
+                            this.showProgress = false
+                            this.progressPercent = 0
+                            this.progressMessage = ''
+                            // 刷新任务列表
+                            this.get_list()
+                        }, 800)
+                    } else {
+                        this.progressMessage = '爬取失败：' + (response.data.message || '未知错误')
+                        this.progressPercent = 0
+                        
+                        setTimeout(() => {
+                            this.showProgress = false
+                            this.progressPercent = 0
+                            this.progressMessage = ''
+                        }, 2000)
+                    }
+                }).catch(error => {
+                    clearInterval(progressInterval)
+                    this.$set(video, 'crawling', false)
+                    this.progressMessage = '请求异常：' + (error.response?.data?.message || error.message)
+                    this.progressPercent = 0
+                    
+                    setTimeout(() => {
+                        this.showProgress = false
+                        this.progressPercent = 0
+                        this.progressMessage = ''
+                    }, 2000)
+                    console.log(error)
+                })
+            },
+
+            // 查看弹幕列表
+            viewDanmaku(cid, title) {
+                if (!cid) {
+                    alert("视频CID不存在，无法查看弹幕")
+                    return
+                }
+                
+                // 设置当前查看的视频标题
+                this.currentDanmakuTitle = title || '未知视频'
+                
+                // 清空之前的弹幕列表
+                this.danmakuList = []
+                this.danmakuLoading = true
+                this.danmakuCurrentPage = 1 // 重置分页
+                
+                // 打开弹窗
+                $('#danmakuModal').modal('show')
+                
+                // 获取弹幕列表
+                axios.get('/api/text_detail', {
+                    params: {
+                        cid: cid
+                    }
+                }).then(response => {
+                    this.danmakuLoading = false
+                    if (response.data.code === 200) {
+                        this.danmakuList = response.data.data || []
+                        if (this.danmakuList.length === 0) {
+                            // 如果没有弹幕，提示用户
+                            console.log("该视频暂无弹幕数据")
+                        }
+                    } else {
+                        alert("获取弹幕列表失败：" + (response.data.message || "未知错误"))
+                        this.danmakuList = []
+                    }
+                }).catch(error => {
+                    this.danmakuLoading = false
+                    console.log(error)
+                    alert("请求异常：" + (error.response?.data?.message || error.message))
+                    this.danmakuList = []
+                })
+            },
+
+            // 关闭弹幕弹窗
+            closeDanmakuModal() {
+                this.danmakuList = []
+                this.danmakuLoading = false
+                this.currentDanmakuTitle = ''
+            },
+
+            // 切换标签页
+            switchTab(tab) {
+                this.activeTab = tab;
+                // 延迟重新计算高度，确保DOM更新完成
+                this.$nextTick(() => {
+                    setTimeout(() => {
+                        // 触发窗口resize事件，让sVH函数重新计算高度
+                        if (window.dispatchEvent) {
+                            window.dispatchEvent(new Event('resize'));
+                        }
+                        // 如果main.js中的sVH函数可用，直接调用
+                        if (typeof sVH === 'function') {
+                            sVH();
+                        }
+                    }, 200);
+                });
+            },
+
+            // 刷新当前标签页的数据
+            refreshCurrentTab() {
+                if (this.activeTab === 'tasks') {
+                    this.get_list();
+                } else if (this.activeTab === 'videos') {
+                    this.get_popular_videos();
+                }
+            },
+
+            // 退出登录
+            logout() {
+                if (confirm('确定要退出登录吗？')) {
+                    sessionStorage.removeItem("username");
+                    window.location.href = "http://127.0.0.1:8000/login/"
+                }
+            },
+
+            // 搜索相关方法
+            handleSearch() {
+                // 实时搜索，输入时自动过滤
+                this.performSearch();
+            },
+
+            performSearch() {
+                // 重置分页到第一页
+                if (this.activeTab === 'tasks') {
+                    this.taskCurrentPage = 1;
+                } else if (this.activeTab === 'videos') {
+                    this.videoCurrentPage = 1;
+                }
+            },
+
+            clearSearch() {
+                this.searchKeyword = '';
+                // 重置分页到第一页
+                if (this.activeTab === 'tasks') {
+                    this.taskCurrentPage = 1;
+                } else if (this.activeTab === 'videos') {
+                    this.videoCurrentPage = 1;
+                }
+            }
+
+        },
+    })
+</script>
