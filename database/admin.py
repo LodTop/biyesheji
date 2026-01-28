@@ -9,7 +9,10 @@ from database import models
 from openpyxl import Workbook
 from utils import requests_pro
 
-
+"""
+后台管理基于 Django admin 实现，用于数据管理与维护，
+前台展示系统为自研页面
+"""
 
 @admin.register(models.UserInfo)
 class UserInfo(admin.ModelAdmin):

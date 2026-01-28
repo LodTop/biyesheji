@@ -31,9 +31,11 @@ from api import register, login, text_touch, text_list, analysis, text_delete, p
 from page import login_page, register_page, home_page, res_page, data_page
 from . import settings
 from django.views.static import serve
+from django.shortcuts import redirect
 
 
 urlpatterns = [
+    url(r'^$', lambda request: redirect('/login')),
 
     url(r'admin/', admin.site.urls),
 
