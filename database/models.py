@@ -19,6 +19,7 @@ class UserInfo(models.Model):
         verbose_name = "用户信息"
         verbose_name_plural = verbose_name
         db_table = 'UserInfo'
+        app_label = 'user_manage'
 
 
 

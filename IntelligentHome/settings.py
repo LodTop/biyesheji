@@ -40,7 +40,8 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'database',
-    'api'
+    'api',
+    'user_manage'
 ]
 
 MIDDLEWARE = [
