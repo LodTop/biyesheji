@@ -6,6 +6,7 @@ from django.utils.html import format_html
 from database import models
 from openpyxl import Workbook
 from utils import requests_pro
+from django.contrib.admin.actions import delete_selected
 
 
 @admin.register(models.Text)
@@ -16,8 +17,16 @@ class Text(admin.ModelAdmin):
     search_fields = ('name',)
 
     list_per_page = 15
+    list_max_show_all = 10000
+    show_full_result_count = False
 
     actions = ["export_as_excel",]
+
+    def get_actions(self, request):
+        actions = super().get_actions(request)
+        if 'delete_selected' in actions:
+            actions['delete_selected'][0].acts_on_all = True
+        return actions
 
     def export_as_excel(self, request, queryset):
         meta = self.model._meta
@@ -46,10 +55,16 @@ class PopularVideoAdmin(admin.ModelAdmin):
     search_fields = ('title', 'owner_name', 'bvid')
 
     list_per_page = 15
-
-
+    list_max_show_all = 10000
+    show_full_result_count = False
 
     actions = ["export_as_excel",]
+
+    def get_actions(self, request):
+        actions = super().get_actions(request)
+        if 'delete_selected' in actions:
+            actions['delete_selected'][0].acts_on_all = True
+        return actions
 
     def export_as_excel(self, request, queryset):
         meta = self.model._meta
@@ -77,8 +92,16 @@ class VideoFavoriteAdmin(admin.ModelAdmin):
     list_filter = ['user', 'create_time']
     search_fields = ('user__username', 'video__title', 'video__bvid')
     list_per_page = 15
+    list_max_show_all = 10000
+    show_full_result_count = False
 
     actions = ["export_as_excel",]
+
+    def get_actions(self, request):
+        actions = super().get_actions(request)
+        if 'delete_selected' in actions:
+            actions['delete_selected'][0].acts_on_all = True
+        return actions
 
     def export_as_excel(self, request, queryset):
         meta = self.model._meta

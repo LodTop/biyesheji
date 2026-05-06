@@ -27,8 +27,8 @@ Including another URLconf
 from django.conf.urls import url
 from django.contrib import admin
 
-from api import register, login, text_touch, text_list, analysis, text_delete, popular_crawl, popular_video_list, text_detail, video_analysis, ai_analysis, video_favorite, video_compare
-from page import login_page, register_page, home_page, res_page, data_page, favorite_page
+from api import register, login, text_touch, text_list, analysis, text_delete, popular_crawl, popular_video_list, text_detail, video_analysis, ai_analysis, video_favorite, video_compare, data_export, text_search
+from page import login_page, register_page, home_page, res_page, data_page, favorite_page, export_page
 from . import settings
 from django.views.static import serve
 from django.views.generic import RedirectView 
@@ -65,18 +65,24 @@ urlpatterns = [
 
     url('api/video_compare', video_compare.VideoCompare.as_view()),
 
+    url(r'^api/data_export', data_export.DataExport.as_view()),
+
+    url(r'^api/text_search', text_search.TextSearch.as_view()),
+
     # 登录
-    url(r'login', login_page.LoginPage.as_view()),
+    url(r'^login', login_page.LoginPage.as_view()),
     # 注册
-    url(r'register', register_page.RegisterPage.as_view()),
+    url(r'^register', register_page.RegisterPage.as_view()),
     # 首页
-    url(r'home', home_page.HomePage.as_view()),
+    url(r'^home', home_page.HomePage.as_view()),
 
-    url(r'res', res_page.ResPage.as_view()),
+    url(r'^res', res_page.ResPage.as_view()),
 
-    url(r'data', data_page.DataPage.as_view()),
+    url(r'^data', data_page.DataPage.as_view()),
 
-    url(r'favorite', favorite_page.FavoritePage.as_view()),
+    url(r'^favorite', favorite_page.FavoritePage.as_view()),
+
+    url(r'^export', export_page.ExportPage.as_view()),
 
     url(r'^media/(?P<path>.*)', serve, {"document_root": settings.MEDIA_ROOT}),
 

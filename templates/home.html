@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<!DOCTYPE html>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
@@ -894,6 +894,111 @@
             color: rgba(255, 255, 255, 0.7);
         }
         
+        /* 弹幕搜索栏样式 */
+        .danmaku-search-bar {
+            margin-bottom: 1rem;
+        }
+        
+        .danmaku-search-input-wrapper {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            padding: 0.5rem 0.75rem;
+            transition: all 0.3s ease;
+            gap: 0.5rem;
+        }
+        
+        .danmaku-search-input-wrapper:focus-within {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(102, 126, 234, 0.5);
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        
+        .danmaku-search-input-wrapper .icon-search {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+        
+        .danmaku-search-input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #ffffff;
+            font-size: 0.9rem;
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .danmaku-search-input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+        
+        .danmaku-search-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 0.35rem 1rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        
+        .danmaku-search-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .danmaku-search-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .danmaku-search-clear {
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            padding: 0.25rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        
+        .danmaku-search-clear:hover {
+            color: #f5576c;
+            transform: scale(1.1);
+        }
+        
+        .danmaku-search-hint {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 6px;
+            border: 1px solid rgba(102, 126, 234, 0.2);
+        }
+        
+        .danmaku-search-hint strong {
+            color: #667eea;
+        }
+        
+        .danmaku-text .highlight {
+            background: rgba(245, 87, 108, 0.3);
+            color: #f5576c;
+            padding: 0.1rem 0.2rem;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+        
         @keyframes spin {
             from {
                 transform: rotate(0deg);
@@ -1246,6 +1351,10 @@
         <a href="/favorite" class="logout-btn" style="text-decoration: none;">
             <span class="icon-star-shape-favorite"></span>
             我的收藏
+        </a>
+        <a href="/export" class="logout-btn" style="text-decoration: none;">
+            <span class="icon-download"></span>
+            数据导出
         </a>
         <button class="logout-btn" @click="logout">
             <span class="icon-close"></span>
@@ -1745,8 +1854,26 @@
                 </div>
                 <div class="modal-body">
                     {% verbatim %}
+                    <!-- 弹幕搜索栏 -->
+                    <div class="danmaku-search-bar">
+                        <div class="danmaku-search-input-wrapper">
+                            <span class="icon-search"></span>
+                            <input type="text" class="danmaku-search-input" v-model="danmakuSearchKeyword" placeholder="搜索弹幕内容..." @keyup.enter="searchDanmaku">
+                            <button class="danmaku-search-btn" @click="searchDanmaku" :disabled="danmakuSearching">
+                                <span v-if="!danmakuSearching">搜索</span>
+                                <span v-else>搜索中...</span>
+                            </button>
+                            <button class="danmaku-search-clear" v-if="danmakuSearchKeyword || danmakuSearchActive" @click="clearDanmakuSearch">
+                                <span class="icon-close"></span>
+                            </button>
+                        </div>
+                        <div class="danmaku-search-hint" v-if="danmakuSearchActive">
+                            搜索"<strong>{{ danmakuSearchKeyword }}</strong>"，共找到 <strong>{{ danmakuList.length }}</strong> 条结果
+                        </div>
+                    </div>
+
                     <!-- 统计信息 -->
-                    <div v-if="danmakuList.length > 0" class="danmaku-stats">
+                    <div v-if="danmakuList.length > 0 && !danmakuSearchActive" class="danmaku-stats">
                         <span class="icon-document-file mr-2"></span>
                         共 <strong>{{ danmakuList.length }}</strong> 条弹幕
                     </div>
@@ -1760,7 +1887,7 @@
                     <!-- 弹幕列表 -->
                     <div v-else-if="danmakuList.length > 0">
                         <div class="danmaku-item" v-for="(danmaku, index) in paginatedDanmakuList" :key="index">
-                            <div class="danmaku-text">{{ danmaku.text }}</div>
+                            <div class="danmaku-text" v-html="highlightText(danmaku.text, danmakuSearchKeyword)"></div>
                             <div class="danmaku-time">
                                 <i class="icon-clock"></i>
                                 {{ danmaku.time }}
@@ -1782,12 +1909,14 @@
                     </div>
                     
                     <!-- 空状态 -->
-                    <div v-else class="danmaku-empty">
+                    <div v-else-if="!danmakuLoading" class="danmaku-empty">
                         <div class="danmaku-empty-icon">
                             <span class="icon-document-file"></span>
                         </div>
-                        <h5 class="text-light mb-2">暂无弹幕数据</h5>
-                        <p class="mb-4">该视频还没有爬取过弹幕，请先点击"爬取弹幕"按钮</p>
+                        <h5 class="text-light mb-2" v-if="danmakuSearchActive">未找到匹配的弹幕</h5>
+                        <h5 class="text-light mb-2" v-else>暂无弹幕数据</h5>
+                        <p class="mb-4" v-if="danmakuSearchActive">没有包含"{{ danmakuSearchKeyword }}"的弹幕</p>
+                        <p class="mb-4" v-else>该视频还没有爬取过弹幕，请先点击"爬取弹幕"按钮</p>
                     </div>
                     {% endverbatim %}
                 </div>
@@ -1865,6 +1994,10 @@
             currentDanmakuTitle: '', // 当前查看弹幕的视频标题
             danmakuCurrentPage: 1, // 弹幕列表当前页
             danmakuPageSize: 10, // 弹幕列表每页数量
+            danmakuSearchKeyword: '', // 弹幕搜索关键词
+            danmakuSearchActive: false, // 是否处于弹幕搜索状态
+            danmakuSearching: false, // 弹幕搜索中
+            danmakuCurrentCid: '', // 当前查看弹幕的CID
             // 任务列表分页
             taskCurrentPage: 1, // 任务列表当前页
             taskPageSize: 10, // 任务列表每页数量
@@ -2299,13 +2432,16 @@
                     return
                 }
                 
-                // 设置当前查看的视频标题
+                // 设置当前查看的视频标题和CID
                 this.currentDanmakuTitle = title || '未知视频'
+                this.danmakuCurrentCid = cid
                 
-                // 清空之前的弹幕列表
+                // 清空之前的弹幕列表和搜索状态
                 this.danmakuList = []
                 this.danmakuLoading = true
                 this.danmakuCurrentPage = 1 // 重置分页
+                this.danmakuSearchKeyword = ''
+                this.danmakuSearchActive = false
                 
                 // 打开弹窗
                 $('#danmakuModal').modal('show')
@@ -2340,6 +2476,76 @@
                 this.danmakuList = []
                 this.danmakuLoading = false
                 this.currentDanmakuTitle = ''
+                this.danmakuSearchKeyword = ''
+                this.danmakuSearchActive = false
+                this.danmakuCurrentCid = ''
+            },
+
+            // 弹幕搜索
+            searchDanmaku() {
+                const keyword = this.danmakuSearchKeyword.trim()
+                if (!keyword) {
+                    return
+                }
+                
+                this.danmakuSearching = true
+                this.danmakuSearchActive = true
+                this.danmakuCurrentPage = 1
+                
+                axios.get('/api/text_search', {
+                    params: {
+                        keyword: keyword,
+                        cid: this.danmakuCurrentCid || undefined
+                    }
+                }).then(response => {
+                    this.danmakuSearching = false
+                    if (response.data.code === 200) {
+                        this.danmakuList = response.data.data || []
+                    } else {
+                        this.danmakuList = []
+                    }
+                }).catch(error => {
+                    this.danmakuSearching = false
+                    console.log(error)
+                    this.danmakuList = []
+                })
+            },
+
+            // 清除弹幕搜索
+            clearDanmakuSearch() {
+                this.danmakuSearchKeyword = ''
+                this.danmakuSearchActive = false
+                this.danmakuCurrentPage = 1
+                
+                // 重新加载全部弹幕
+                if (this.danmakuCurrentCid) {
+                    this.danmakuLoading = true
+                    axios.get('/api/text_detail', {
+                        params: {
+                            cid: this.danmakuCurrentCid
+                        }
+                    }).then(response => {
+                        this.danmakuLoading = false
+                        if (response.data.code === 200) {
+                            this.danmakuList = response.data.data || []
+                        } else {
+                            this.danmakuList = []
+                        }
+                    }).catch(error => {
+                        this.danmakuLoading = false
+                        console.log(error)
+                        this.danmakuList = []
+                    })
+                }
+            },
+
+            // 高亮搜索关键词
+            highlightText(text, keyword) {
+                if (!text) return ''
+                if (!keyword || !this.danmakuSearchActive) return text
+                const escapedKeyword = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+                const regex = new RegExp(`(${escapedKeyword})`, 'gi')
+                return text.replace(regex, '<span class="highlight">$1</span>')
             },
 
             // 切换标签页

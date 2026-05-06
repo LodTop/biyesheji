@@ -55,6 +55,23 @@ MIDDLEWARE = [
     'IntelligentHome.settings.VarmMiddleware'
 ]
 SIMPLEUI_HOME_INFO = False
+SIMPLEUI_LOGO = 'https://www.bilibili.com/favicon.ico'
+SIMPLEUI_ICON = {
+    '用户管理': 'fas fa-users-cog',
+    '数据管理': 'fas fa-chart-bar',
+    '系统管理': 'fas fa-cogs',
+    '用户信息': 'fas fa-user-circle',
+    '弹幕文本': 'fas fa-comment-dots',
+    '热门视频': 'fas fa-video',
+    '视频收藏': 'fas fa-star',
+    '用户': 'fas fa-user-shield',
+    '组': 'fas fa-users',
+}
+SIMPLEUI_HOME_TITLE = 'B站用户行为数据分析系统'
+SIMPLEUI_HOME_QUICK = True
+SIMPLEUI_HOME_ACTION = True
+SIMPLEUI_ANALYSIS = True
+SIMPLEUI_DEFAULT_THEME = 'layui.css'
 SIMPLEUI_CONFIG = {
     'system_keep': False,
     'menu': [
@@ -67,10 +84,11 @@ SIMPLEUI_CONFIG = {
         },
         {
             'name': '数据管理',
-            'icon': 'fa fa-database',
+            'icon': 'fas fa-chart-bar',
             'models': [
                 'database.text',
                 'database.popularvideo',
+                'database.videofavorite',
             ]
         },
         {
