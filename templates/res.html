@@ -16,6 +16,7 @@
     <script src="/static/js/echarts-wordcloud.min.js"></script>
     <script src="https://cdn.staticfile.org/vue/2.2.2/vue.min.js"></script>
     <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 
     <style>
         * {
@@ -195,6 +196,238 @@
             60%, 100% { content: '...'; }
         }
 
+        /* AI分析按钮 */
+        .ai-analysis-btn {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 8px 22px;
+            background: linear-gradient(135deg, #6366f1, #00d4ff);
+            border: none;
+            border-radius: 20px;
+            color: #fff;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+            z-index: 10;
+        }
+
+        .ai-analysis-btn:hover {
+            transform: translateY(-50%) scale(1.05);
+            box-shadow: 0 0 25px rgba(99, 102, 241, 0.6);
+        }
+
+        .ai-analysis-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: translateY(-50%);
+        }
+
+        .ai-analysis-btn i {
+            font-size: 16px;
+        }
+
+        /* AI弹窗遮罩 */
+        .ai-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* AI弹窗容器 */
+        .ai-modal {
+            width: 70%;
+            max-width: 900px;
+            max-height: 80vh;
+            background: #0f1535;
+            border: 1px solid rgba(0, 150, 255, 0.3);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 40px rgba(0, 150, 255, 0.15);
+            animation: modalFadeIn 0.3s ease;
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .ai-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            border-bottom: 1px solid rgba(0, 150, 255, 0.2);
+            font-size: 18px;
+            font-weight: bold;
+            color: #00d4ff;
+        }
+
+        .ai-modal-header .header-icon {
+            margin-right: 8px;
+        }
+
+        .ai-modal-close {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 24px;
+            cursor: pointer;
+            line-height: 1;
+            transition: color 0.2s;
+        }
+
+        .ai-modal-close:hover {
+            color: #ef4444;
+        }
+
+        .ai-modal-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            min-height: 200px;
+        }
+
+        /* 加载动画 */
+        .ai-loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+        }
+
+        .ai-loading-dots {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .ai-loading-dots span {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #00d4ff;
+            animation: dotPulse 1.4s ease-in-out infinite;
+        }
+
+        .ai-loading-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .ai-loading-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes dotPulse {
+            0%, 80%, 100% { transform: scale(0.4); opacity: 0.3; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        .ai-loading p {
+            color: #7dd3fc;
+            font-size: 16px;
+        }
+
+        /* Markdown内容样式 */
+        .ai-content.markdown-body {
+            color: #e2e8f0;
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        .markdown-body h1, .markdown-body h2, .markdown-body h3,
+        .markdown-body h4, .markdown-body h5, .markdown-body h6 {
+            color: #00d4ff;
+            margin: 20px 0 10px 0;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(0, 150, 255, 0.15);
+        }
+
+        .markdown-body h1 { font-size: 24px; }
+        .markdown-body h2 { font-size: 20px; }
+        .markdown-body h3 { font-size: 17px; }
+
+        .markdown-body p {
+            margin: 8px 0;
+        }
+
+        .markdown-body ul, .markdown-body ol {
+            padding-left: 24px;
+            margin: 8px 0;
+        }
+
+        .markdown-body li {
+            margin: 4px 0;
+        }
+
+        .markdown-body strong {
+            color: #ffd700;
+        }
+
+        .markdown-body code {
+            background: rgba(0, 150, 255, 0.1);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 13px;
+            color: #7dd3fc;
+        }
+
+        .markdown-body blockquote {
+            border-left: 3px solid #00d4ff;
+            padding-left: 12px;
+            margin: 10px 0;
+            color: #94a3b8;
+        }
+
+        .markdown-body table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+        }
+
+        .markdown-body th, .markdown-body td {
+            border: 1px solid rgba(0, 150, 255, 0.2);
+            padding: 8px 12px;
+            text-align: left;
+        }
+
+        .markdown-body th {
+            background: rgba(0, 150, 255, 0.1);
+            color: #00d4ff;
+        }
+
+        /* 打字光标 */
+        .ai-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1em;
+            background: #00d4ff;
+            margin-left: 2px;
+            vertical-align: text-bottom;
+            animation: cursorBlink 0.8s step-end infinite;
+        }
+
+        @keyframes cursorBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
         /* 响应式 */
         @media (max-width: 1400px) {
             .dashboard-grid {
@@ -216,8 +449,11 @@
     <div id="app">
         <div class="dashboard-container">
             <!-- 顶部标题栏 -->
-            <div class="dashboard-header">
+            <div class="dashboard-header" style="position: relative;">
                 <h1 class="dashboard-title">数据分析大屏</h1>
+                <button class="ai-analysis-btn" @click="startAiAnalysis" :disabled="aiAnalyzing">
+                    <i class="fas fa-robot"></i> AI智能分析
+                </button>
             </div>
 
             <!-- 加载状态 -->
@@ -345,6 +581,30 @@
                 </div>
             </div>
         </div>
+
+        <!-- AI分析弹窗 -->
+        <div class="ai-modal-overlay" v-if="showAiModal" @click.self="closeAiModal">
+            <div class="ai-modal">
+                <div class="ai-modal-header">
+                    <span><i class="fas fa-robot header-icon"></i> AI 智能分析报告</span>
+                    <button class="ai-modal-close" @click="closeAiModal">&times;</button>
+                </div>
+                <div class="ai-modal-body" id="aiModalBody">
+                    <div v-if="aiAnalyzing" class="ai-loading">
+                        <div class="ai-loading-dots">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                        <p>AI 正在深度分析数据，请稍候...</p>
+                    </div>
+                    <div v-else>
+                        <div class="ai-content markdown-body" v-html="aiResultHtml"></div>
+                        <span v-if="aiStreaming" class="ai-cursor"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -372,6 +632,7 @@
                 keywordList: [],
                 topWords: [],
                 danmakuList: [],
+                sortedDanmakuList: [],
                 danmakuCurrentPage: 1,
                 danmakuPageSize: 15,
                 videoAnalysis: {
@@ -383,7 +644,12 @@
                     top_rankings: {},
                     correlation_data: [],
                     score_analysis: []
-                }
+                },
+                showAiModal: false,
+                aiAnalyzing: false,
+                aiStreaming: false,
+                aiResult: '',
+                aiResultHtml: ''
             },
             computed: {
                 danmakuTotalPages() {
@@ -392,7 +658,7 @@
                 paginatedDanmakuList() {
                     const start = (this.danmakuCurrentPage - 1) * this.danmakuPageSize;
                     const end = start + this.danmakuPageSize;
-                    return this.danmakuList.slice(start, end);
+                    return this.sortedDanmakuList.slice(start, end);
                 }
             },
             created() {
@@ -440,6 +706,7 @@
                             this.keywordList = response.data.keyword_list || [];
                             this.topWords = response.data.top_words || [];
                             this.danmakuList = response.data.duanju_list || [];
+                            this.sortedDanmakuList = (response.data.duanju_list || []).sort((a, b) => (b.sentiments || 0) - (a.sentiments || 0));
 
                             // 标记弹幕分析数据已加载
                             this.analysisLoaded = true;
@@ -759,7 +1026,7 @@
                                 type: 'line',
                                 yAxisIndex: 1,
                                 smooth: true,
-                                data: this.danmakuList.slice(0, 8).map(item => item.sentiments),
+                                data: this.getSentimentTrendData(topPos.length),
                                 itemStyle: { color: '#ffd700' },
                                 lineStyle: { width: 2 }
                             }
@@ -1279,6 +1546,153 @@
                 },
 
 
+                // AI智能分析
+                startAiAnalysis() {
+                    this.showAiModal = true;
+                    this.aiAnalyzing = true;
+                    this.aiStreaming = false;
+                    this.aiResult = '';
+                    this.aiResultHtml = '';
+
+                    var self = this;
+                    var analysisData = this.collectAnalysisData();
+
+                    fetch('/api/ai_analysis', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ analysis_data: analysisData })
+                    }).then(function(response) {
+                        var reader = response.body.getReader();
+                        var decoder = new TextDecoder();
+                        self.aiAnalyzing = false;
+                        self.aiStreaming = true;
+
+                        function readStream() {
+                            reader.read().then(function(result) {
+                                if (result.done) {
+                                    self.aiStreaming = false;
+                                    return;
+                                }
+
+                                var chunk = decoder.decode(result.value, { stream: true });
+                                var lines = chunk.split('\n');
+
+                                for (var i = 0; i < lines.length; i++) {
+                                    var line = lines[i];
+                                    if (line.indexOf('data: ') === 0) {
+                                        var data = line.substring(6);
+                                        if (data.trim() === '[DONE]') {
+                                            self.aiStreaming = false;
+                                            return;
+                                        }
+                                        try {
+                                            var json = JSON.parse(data);
+                                            if (json.content) {
+                                                self.aiResult += json.content;
+                                                self.aiResultHtml = marked.parse(self.aiResult);
+                                                self.$nextTick(function() {
+                                                    var body = document.getElementById('aiModalBody');
+                                                    if (body) body.scrollTop = body.scrollHeight;
+                                                });
+                                            }
+                                            if (json.error) {
+                                                self.aiStreaming = false;
+                                                self.aiResult = '分析出错：' + json.error;
+                                                self.aiResultHtml = self.aiResult;
+                                                return;
+                                            }
+                                        } catch(e) {}
+                                    }
+                                }
+
+                                readStream();
+                            });
+                        }
+
+                        readStream();
+                    }).catch(function(error) {
+                        self.aiAnalyzing = false;
+                        self.aiStreaming = false;
+                        self.aiResult = '请求失败，请检查网络后重试。';
+                        self.aiResultHtml = self.aiResult;
+                    });
+                },
+
+                collectAnalysisData() {
+                    var data = '';
+
+                    data += '## 弹幕基础统计\n';
+                    data += '- 总弹幕数: ' + this.textStats.total_count + '\n';
+                    data += '- 总字符数: ' + this.textStats.total_chars + '\n';
+                    data += '- 平均长度: ' + this.textStats.avg_length + '\n\n';
+
+                    data += '## 情感分析统计\n';
+                    data += '- 正面情绪数量: ' + this.sentimentStats.positive_count + ' (占比' + this.sentimentStats.positive_rate + '%)\n';
+                    data += '- 负面情绪数量: ' + this.sentimentStats.negative_count + ' (占比' + this.sentimentStats.negative_rate + '%)\n';
+                    data += '- 中性情绪数量: ' + this.sentimentStats.neutral_count + ' (占比' + this.sentimentStats.neutral_rate + '%)\n\n';
+
+                    data += '## 高频词汇TOP10\n';
+                    var topWords = this.topWords.slice(0, 10);
+                    for (var i = 0; i < topWords.length; i++) {
+                        data += '- ' + topWords[i].word + ': 出现' + topWords[i].count + '次\n';
+                    }
+                    data += '\n';
+
+                    data += '## 词性分布\n';
+                    var cixing = this.cixingList.slice(0, 8);
+                    for (var i = 0; i < cixing.length; i++) {
+                        data += '- ' + cixing[i].name + ': ' + cixing[i].value + '个\n';
+                    }
+                    data += '\n';
+
+                    data += '## 关键词\n';
+                    var keywords = this.keywordList.slice(0, 15);
+                    for (var i = 0; i < keywords.length; i++) {
+                        data += '- ' + keywords[i].name + ': ' + keywords[i].count + '次\n';
+                    }
+                    data += '\n';
+
+                    if (this.videoAnalysis.basic_stats && this.videoAnalysis.basic_stats.total_count) {
+                        var stats = this.videoAnalysis.basic_stats;
+                        data += '## 视频数据统计\n';
+                        data += '- 视频总数: ' + stats.total_count + '\n';
+                        data += '- 总播放量: ' + stats.total_view + '\n';
+                        data += '- 总弹幕数: ' + stats.total_danmaku + '\n';
+                        data += '- 总点赞数: ' + stats.total_like + '\n';
+                        data += '- 总收藏数: ' + stats.total_favorite + '\n';
+                        data += '- 总投币数: ' + stats.total_coin + '\n';
+                        data += '- 平均播放量: ' + stats.avg_view + '\n';
+                        data += '- 平均点赞数: ' + stats.avg_like + '\n\n';
+                    }
+
+                    var partitions = this.videoAnalysis.partition_distribution || [];
+                    if (partitions.length > 0) {
+                        data += '## 分区视频分布\n';
+                        for (var i = 0; i < partitions.length; i++) {
+                            data += '- ' + partitions[i].name + ': ' + partitions[i].count + '个视频, 平均播放量' + partitions[i].avg_view + '\n';
+                        }
+                        data += '\n';
+                    }
+
+                    var owners = this.videoAnalysis.owner_analysis || [];
+                    if (owners.length > 0) {
+                        data += '## TOP UP主分析\n';
+                        for (var i = 0; i < owners.length; i++) {
+                            data += '- ' + owners[i].name + ': ' + owners[i].count + '个视频, 总播放量' + owners[i].total_view + '\n';
+                        }
+                        data += '\n';
+                    }
+
+                    return data;
+                },
+
+                closeAiModal() {
+                    this.showAiModal = false;
+                    this.aiResult = '';
+                    this.aiResultHtml = '';
+                    this.aiStreaming = false;
+                },
+
                 getSentimentStyle(status) {
                     if (status === '正面情绪') {
                         return 'color: #10b981; background: rgba(16, 185, 129, 0.2); padding: 2px 8px; border-radius: 3px;';
@@ -1287,6 +1701,23 @@
                     } else {
                         return 'color: #f59e0b; background: rgba(245, 158, 11, 0.2); padding: 2px 8px; border-radius: 3px;';
                     }
+                },
+
+                getSentimentTrendData(count) {
+                    if (!this.danmakuList || this.danmakuList.length === 0) {
+                        return [];
+                    }
+                    
+                    const total = this.danmakuList.length;
+                    const step = Math.max(1, Math.floor(total / count));
+                    const result = [];
+                    
+                    for (let i = 0; i < count && i < total; i++) {
+                        const index = Math.min(i * step, total - 1);
+                        result.push(this.danmakuList[index].sentiments);
+                    }
+                    
+                    return result;
                 }
             }
         });

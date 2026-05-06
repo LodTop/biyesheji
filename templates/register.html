@@ -1,216 +1,251 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>注册 - B站用户行为分析系统</title>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>注册</title>
 
-<!-- CSS -->
-<link href="/static/assets/css/fonts/fontawesome/all.min.css" rel="stylesheet">
-<link href="/static/assets/css/fonts/beid.css" rel="stylesheet">
-<link href="/static/assets/css/main.css" rel="stylesheet">
-<link href="/static/assets/css/styles.css" rel="stylesheet">
+    <!-- CSS -->
+    <link href="/static/assets/css/fonts/fontawesome/all.min.css" rel="stylesheet">
+    <link href="/static/assets/css/fonts/beid.css" rel="stylesheet">
 
-<!-- Favicons -->
-<link rel="apple-touch-icon" href="/static/assets/img/apple-touch-icon.png">
-<link rel="icon" href="/static/assets/img/favicon.png">
+    <link href="/static/assets/css/main.css" rel="stylesheet">
+    <link href="/static/assets/css/styles.css" rel="stylesheet">
 
-<!-- 内联样式：Toast/表单/按钮加载 -->
-<style>
-.toast-container{position:fixed;top:20px;right:20px;z-index:9999;}
-.toast-notification{min-width:300px;background:#fff;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.15);padding:16px 20px;margin-bottom:10px;display:flex;align-items:center;animation:slideInRight .3s ease-out;border-left:4px solid;}
-.toast-notification.success{border-left-color:#10b981;}
-.toast-notification.error{border-left-color:#ef4444;}
-.toast-notification.warning{border-left-color:#f59e0b;}
-.toast-notification.info{border-left-color:#3b82f6;}
-.toast-icon{width:24px;height:24px;margin-right:12px;flex-shrink:0;}
-.toast-icon.success{color:#10b981;}
-.toast-icon.error{color:#ef4444;}
-.toast-icon.warning{color:#f59e0b;}
-.toast-icon.info{color:#3b82f6;}
-.toast-content{flex:1;}
-.toast-title{font-weight:600;font-size:14px;margin-bottom:4px;color:#1f2937;}
-.toast-message{font-size:13px;color:#6b7280;}
-.toast-close{width:20px;height:20px;margin-left:12px;cursor:pointer;color:#9ca3af;background:none;border:none;font-size:18px;line-height:1;}
-.toast-close:hover{color:#4b5563;}
-@keyframes slideInRight{from{transform:translateX(100%);opacity:0;}to{transform:translateX(0);opacity:1;}}
-@keyframes slideOutRight{from{transform:translateX(0);opacity:1;}to{transform:translateX(100%);opacity:0;}}
-.toast-notification.hiding{animation:slideOutRight .3s ease-out forwards;}
+    <!-- JQVMAP -->
+    <link href="/static/assets/plugins/jqvmap/jqvmap.min.css" rel="stylesheet">
 
-.form-control.is-invalid{border-color:#ef4444;}
-.form-control.is-invalid:focus{border-color:#ef4444;box-shadow:0 0 0 .2rem rgba(239,68,68,.25);}
-.form-control.is-valid{border-color:#10b981;}
-.form-control.is-valid:focus{border-color:#10b981;box-shadow:0 0 0 .2rem rgba(16,185,129,.25);}
-.invalid-feedback{display:none;color:#ef4444;font-size:12px;margin-top:5px;}
-.invalid-feedback.show{display:block;}
-.valid-feedback{display:none;color:#10b981;font-size:12px;margin-top:5px;}
-.valid-feedback.show{display:block;}
-.btn-loading{position:relative;pointer-events:none;}
-.btn-loading::after{content:"";position:absolute;width:16px;height:16px;top:50%;left:50%;margin-left:-8px;margin-top:-8px;border:2px solid #fff;border-radius:50%;border-top-color:transparent;animation:spinner .6s linear infinite;}
-@keyframes spinner{to{transform:rotate(360deg);}}
-.btn-loading span{visibility:hidden;}
-</style>
+    <!-- dateRangePicker -->
+    <link href="/static/assets/plugins/daterangepicker/daterangepicker.css" rel="stylesheet">
+
+    <!-- Favicons -->
+    <link rel="apple-touch-icon" href="/static/assets/img/apple-touch-icon.png">
+    <link rel="icon" href="/static/assets/img/favicon.png">
+
+    <!-- Fonts -->
+    <link href="/static/assets/fonts/inter/inter.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i,800,800i"
+          rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i"
+          rel="stylesheet">
+
+    <!--[if lt IE 9]>
+    <script src="http://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
+    <script src="http://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
+    <![endif]-->
 </head>
 <body class="body">
-<div id="app">
-    <div class="toast-container" id="toastContainer"></div>
-    <main>
-        <div class="main-container app-wow">
-            <div class="container h-100">
-                <div class="row align-items-center h-100">
-                    <div class="col-12 mx-auto">
-                        <div class="py-8">
-                            <div class="auth-box">
-                                <div class="row">
-                                    <!-- 左侧 -->
-                                    <div class="col-md-5">
-                                        <div class="d-flex align-items-center justify-content-center warning-gradient text-secondary px-4 py-6 h-100">
-                                            <div class="text-center">
-                                                <h5 class="text-uppercase">Welcome to</h5>
-                                                <h1 class="text-uppercase display-4">B站用户行为数据分析系统</h1>
-                                                <span class="lead-1 fw-400">Bilibili User Behavior Analysis System</span>
-                                            </div>
+
+<!-- main -->
+<main id="app">
+
+    <!-- main content -->
+    <div class="main-container app-wow">
+
+        <div class="container h-100">
+            <div class="row align-items-center h-100">
+                <div class="col-12 mx-auto">
+                    <div class="py-8">
+                        <div class="auth-box">
+                            <div class="row">
+                                <div class="col-md-5">
+                                    <div class="d-flex align-items-center justify-content-center warning-gradient text-secondary px-4 py-6 h-100">
+                                        <div class="text-center">
+
+                                            <h1 class="text-uppercase display-4">B站用户行为数据分析系统</h1>
+
                                         </div>
                                     </div>
-                                    <!-- 右侧 -->
-                                    <div class="col-md-7">
-                                        <div class="px-4 pr-md-7 py-6 pl-md-0">
-                                            <h4 class="mb-6 text-light">创建账号</h4>
+                                </div>
+                                <div class="col-md-7">
+                                    <div class="px-4 pr-md-7 py-6 pl-md-0">
+                                        <h4 class="mb-6 text-light">创建账户</h4>
+                                        <div>
                                             <div class="input-light">
-                                                <div class="text-center my-6">
-                                                    <a class="btn btn-google btn-sm-block mx-md-2 my-md-3" href="#"><i class="fab fa-google"></i> Continue with Google</a>
-                                                    <a class="btn btn-facebook btn-sm-block mx-md-2 my-3 my-md-3" href="#"><i class="fab fa-facebook-f"></i> Continue with Facebook</a>
-                                                </div>
-                                                <span class="hr-text justify-content-center text-uppercase small my-6">Or</span>
+                                                <div class="form-row">
 
-                                                <!-- 用户名 -->
-                                                <div class="input-group mb-3">
-                                                    <div class="input-group-prepend"><span class="input-group-text"><i class="fas fa-user"></i></span></div>
-                                                    <input type="text" class="form-control" placeholder="请输入用户名"
-                                                           v-model="username" @input="validateUsername"
-                                                           :class="{'is-invalid': errors.username,'is-valid': validFields.username}">
-                                                </div>
-                                                <div class="invalid-feedback" :class="{'show': errors.username}">{{ errors.username }}</div>
-                                                <div class="valid-feedback" :class="{'show': validFields.username}">用户名可用</div>
+                                                    <div class="input-group mb-5">
+                                                        <input type="text" class="form-control" name="username" placeholder="请输入账号" v-model="register_username">
+                                                    </div>
 
-                                                <!-- 密码 -->
-                                                <div class="input-group mb-3 mt-4">
-                                                    <div class="input-group-prepend"><span class="input-group-text"><i class="fas fa-lock"></i></span></div>
-                                                    <input type="password" class="form-control" placeholder="请输入密码（至少6位）"
-                                                           v-model="password" @input="validatePassword"
-                                                           :class="{'is-invalid': errors.password,'is-valid': validFields.password}">
-                                                </div>
-                                                <div class="invalid-feedback" :class="{'show': errors.password}">{{ errors.password }}</div>
+                                                    <div class="input-group mb-5">
+                                                        <input :type="showPassword ? 'text' : 'password'" class="form-control"
+                                                               placeholder="请输入密码" v-model="register_password" autocomplete="new-password">
+                                                        <div class="input-group-append p-relative">
+                                                            <div class="input-group-text" @click="showPassword = !showPassword" style="cursor:pointer;">
+                                                                <i class="far" :class="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
+                                                            </div>
+                                                        </div>
+                                                    </div>
 
-                                                <!-- 确认密码 -->
-                                                <div class="input-group mb-3 mt-4">
-                                                    <div class="input-group-prepend"><span class="input-group-text"><i class="fas fa-lock"></i></span></div>
-                                                    <input type="password" class="form-control" placeholder="请再次输入密码"
-                                                           v-model="confirmPassword" @input="validateConfirmPassword"
-                                                           @keyup.enter="register"
-                                                           :class="{'is-invalid': errors.confirmPassword,'is-valid': validFields.confirmPassword}">
-                                                </div>
-                                                <div class="invalid-feedback" :class="{'show': errors.confirmPassword}">{{ errors.confirmPassword }}</div>
+                                                    <div class="input-group mb-5">
+                                                        <input :type="showPasswordRe ? 'text' : 'password'" class="form-control"
+                                                               placeholder="请输入确认密码" v-model="register_password_re" autocomplete="new-password">
+                                                        <div class="input-group-append p-relative">
+                                                            <div class="input-group-text" @click="showPasswordRe = !showPasswordRe" style="cursor:pointer;">
+                                                                <i class="far" :class="showPasswordRe ? 'fa-eye-slash' : 'fa-eye'"></i>
+                                                            </div>
+                                                        </div>
+                                                    </div>
 
-                                                <!-- 服务条款 -->
-                                                <div class="form-group mt-4">
-                                                    <div class="custom-control custom-checkbox">
-                                                        <input type="checkbox" class="custom-control-input" v-model="agreeTerms" id="agreeTermsCheck">
-                                                        <label class="custom-control-label" for="agreeTermsCheck">
-                                                            我已阅读并同意<a href="#" class="text-warning">服务条款</a>和<a href="#" class="text-warning">隐私政策</a>
-                                                        </label>
+                                                    <div class="form-group d-flex justify-content-between"
+                                                         style="margin-top: 10px">
+                                                        <div class="custom-control custom-checkbox">
+                                                            <input type="checkbox" class="custom-control-input"
+                                                                   checked="" id="rememberMeCheck">
+                                                            <label class="custom-control-label" for="rememberMeCheck">我同意<a href="#" class="ts-link ml-1">服务条款</a></label>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="form-group d-flex mb-0 mt-6">
+                                                        <a class="btn btn-outline-warning" type="submit" style="margin-top: 20px" href="/login" >登录</a>
+                                                        <div class="ml-auto">
+                                                            <button class="btn btn-outline-warning"  style="margin-top: 20px" @click="register">注册</button>
+                                                        </div>
                                                     </div>
                                                 </div>
-
-                                                <div class="form-group d-flex mb-0 mt-6">
-                                                    <button class="btn btn-warning" @click="register"
-                                                            :class="{'btn-loading': isLoading}" :disabled="isLoading || !agreeTerms">
-                                                        <span>注册</span>
-                                                    </button>
-                                                    <div class="ml-auto"><a class="btn btn-outline-warning" href="/login">已有账号？登录</a></div>
-                                                </div>
-
                                             </div>
                                         </div>
                                     </div>
-                                </div> <!-- row -->
-                            </div> <!-- auth-box -->
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    </main>
-</div>
+    </div>
 
-<!-- JS CDN -->
-<script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js" defer></script>
+    <!-- 自定义Toast提示框 -->
+    <div class="custom-toast-wrapper" v-if="toast.show" :class="toast.type">
+        <div class="custom-toast-content">
+            <i class="fas" :class="toast.type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'"></i>
+            {{ toast.message }}
+        </div>
+    </div>
+</main>
+<!-- /.main -->
 
-<!-- 注册逻辑 -->
-<script defer>
-document.addEventListener('DOMContentLoaded', function(){
-new Vue({
-    el:'#app',
-    data:{
-        username:'', password:'', confirmPassword:'', agreeTerms:false, isLoading:false,
-        errors:{username:'',password:'',confirmPassword:''},
-        validFields:{username:false,password:false,confirmPassword:false}
-    },
-    methods:{
-        showToast(type,title,message,duration=3000){
-            const container=document.getElementById('toastContainer');
-            const toast=document.createElement('div'); toast.className=`toast-notification ${type}`;
-            const icons={success:'<i class="fas fa-check-circle"></i>',error:'<i class="fas fa-times-circle"></i>',warning:'<i class="fas fa-exclamation-triangle"></i>',info:'<i class="fas fa-info-circle"></i>'};
-            toast.innerHTML=`<div class="toast-icon ${type}">${icons[type]}</div><div class="toast-content"><div class="toast-title">${title}</div><div class="toast-message">${message}</div></div><button class="toast-close">&times;</button>`;
-            container.appendChild(toast);
-            toast.querySelector('.toast-close').addEventListener('click',()=>{this.removeToast(toast);});
-            setTimeout(()=>{this.removeToast(toast);},duration);
-        },
-        removeToast(toast){toast.classList.add('hiding'); setTimeout(()=>{toast.parentNode&&toast.parentNode.removeChild(toast);},300);},
-        validateUsername(){
-            this.errors.username=''; this.validFields.username=false;
-            if(!this.username||this.username.trim()===''){this.errors.username='请输入用户名';return false;}
-            if(this.username.length<3){this.errors.username='用户名长度不能少于3个字符';return false;}
-            if(this.username.length>32){this.errors.username='用户名长度不能超过32个字符';return false;}
-            if(!/^[a-zA-Z0-9_\u4e00-\u9fa5]+$/.test(this.username)){this.errors.username='用户名只能包含字母、数字、下划线和中文';return false;}
-            this.validFields.username=true; return true;
-        },
-        validatePassword(){
-            this.errors.password=''; this.validFields.password=false;
-            if(!this.password||this.password.trim()===''){this.errors.password='请输入密码';return false;}
-            if(this.password.length<6){this.errors.password='密码长度不能少于6个字符';return false;}
-            if(this.password.length>64){this.errors.password='密码长度不能超过64个字符';return false;}
-            this.validFields.password=true;
-            if(this.confirmPassword)this.validateConfirmPassword();
-            return true;
-        },
-        validateConfirmPassword(){
-            this.errors.confirmPassword=''; this.validFields.confirmPassword=false;
-            if(!this.confirmPassword||this.confirmPassword.trim()===''){this.errors.confirmPassword='请再次输入密码';return false;}
-            if(this.password!==this.confirmPassword){this.errors.confirmPassword='两次输入的密码不一致';return false;}
-            this.validFields.confirmPassword=true; return true;
-        },
-        validateForm(){
-            const u=this.validateUsername(),p=this.validatePassword(),c=this.validateConfirmPassword();
-            if(!this.agreeTerms){this.showToast('warning','提示','请同意服务条款和隐私政策');return false;}
-            return u&&p&&c;
-        },
-        register(){
-            if(!this.validateForm()){this.showToast('warning','验证失败','请检查输入信息');return;}
-            this.isLoading=true;
-            axios.post('/api/register',{username:this.username,password:this.password}).then(res=>{
-                this.isLoading=false;
-                if(res.data.code==200){this.showToast('success','注册成功','即将跳转到登录页面...',2000);
-                    setTimeout(()=>{window.location.href="/login";},1500);
-                }else if(res.data.code==400){this.showToast('error','注册失败',res.data.message||'用户名已存在');this.errors.username='该用户名已被使用'; this.validFields.username=false;}
-                else this.showToast('error','注册失败',res.data.message||'未知错误');
-            }).catch(err=>{this.isLoading=false;console.log(err);this.showToast('error','请求失败','网络连接异常，请稍后重试');});
-        }
-    }
-});
-});
-</script>
+<!-- preloader -->
+<div class="preloaderWrapper"></div>
+
+<!-- jQuery -->
+<script src="/static/assets/js/jquery.min.js"></script>
+
+<!-- Bootstrap -->
+<script src="/static/assets/js/bootstrap.min.js"></script>
+
+<!-- User JS -->
+<script src="/static/assets/js/scripts.js"></script>
+
+<!-- Main JS -->
+<script src="/static/assets/js/main.js" id="_mainJS" data-plugins="load"></script>
+
+<!-- Modules -->
+<script src="/static/assets/js/modules.js"></script>
+
 </body>
 </html>
+<script src="https://cdn.staticfile.org/vue/2.2.2/vue.min.js"></script>
+<script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+<style>
+    /* Toast 样式 */
+    .custom-toast-wrapper {
+        position: fixed;
+        top: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 9999;
+        min-width: 280px;
+        max-width: 400px;
+        padding: 12px 20px;
+        border-radius: 8px;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        color: #fff;
+        animation: slideDown 0.35s ease-out;
+    }
+    .custom-toast-wrapper.success {
+        background: #28a745;
+    }
+    .custom-toast-wrapper.error {
+        background: #dc3545;
+    }
+    .custom-toast-content i {
+        margin-right: 8px;
+        font-size: 18px;
+    }
+    @keyframes slideDown {
+        from { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+        to { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+</style>
+<script>
+    new Vue({
+        el: '#app',
+        data: {
+            register_username: "",
+            register_password: "",
+            register_password_re: "",
+            showPassword: false,
+            showPasswordRe: false,
+            toast: {
+                show: false,
+                message: '',
+                type: 'success'
+            }
+        },
+        methods: {
+            // 显示Toast
+            showToast(message, type) {
+                this.toast.message = message;
+                this.toast.type = type;
+                this.toast.show = true;
+                setTimeout(() => {
+                    this.toast.show = false;
+                }, 2000);
+            },
+            // 注册
+            register() {
+                console.log(this.register_username);
+                // 密码长度至少6位（任意字符）
+                if (this.register_password.length < 6) {
+                    this.showToast('密码至少需要6个字符', 'error');
+                    return;
+                }
+                if (this.register_password !== this.register_password_re) {
+                    this.showToast('两次输入的密码不一致', 'error');
+                } else if (this.register_username === "" || this.register_password === "" || this.register_password_re === "") {
+                    this.showToast('输入框不能为空', 'error');
+                } else {
+                    axios.post('/api/register', {
+                        register_username: this.register_username,
+                        register_password: this.register_password
+                    })
+                        .then(response => {
+                            console.log(response.data['code']);
+                            if (response.data['code'] == 200) {
+                                this.showToast('注册成功', 'success');
+                                this.register_username = "";
+                                this.register_password = "";
+                                this.register_password_re = "";
+                                // 延迟跳转，让用户看到成功提示
+                                setTimeout(() => {
+                                    window.location.href = "/login";
+                                }, 800);
+                            } else if (response.data['code'] == 444) {
+                                this.showToast('用户名已存在', 'error');
+                            }
+                        }).catch(error => {
+                            console.log(error);
+                            this.showToast('请求异常', 'error');
+                        })
+                }
+            },
+        },
+    })
+</script>

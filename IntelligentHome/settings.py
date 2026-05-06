@@ -32,6 +32,7 @@ ALLOWED_HOSTS = ['*']
 # Application definition
 
 INSTALLED_APPS = [
+    'simpleui',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -53,6 +54,34 @@ MIDDLEWARE = [
     'IntelligentHome.settings.VarmMiddleware'
 ]
 SIMPLEUI_HOME_INFO = False
+SIMPLEUI_CONFIG = {
+    'system_keep': False,
+    'menu': [
+        {
+            'name': '用户管理',
+            'icon': 'fa fa-users',
+            'models': [
+                'database.userinfo',
+            ]
+        },
+        {
+            'name': '数据管理',
+            'icon': 'fa fa-database',
+            'models': [
+                'database.text',
+                'database.popularvideo',
+            ]
+        },
+        {
+            'name': '系统管理',
+            'icon': 'fa fa-cog',
+            'models': [
+                'auth.user',
+                'auth.group',
+            ]
+        },
+    ]
+}
 ROOT_URLCONF = 'IntelligentHome.urls'
 ROOT_CODE = 401
 TEMPLATES = [
@@ -85,7 +114,6 @@ class VarmMiddleware:
             return HttpResponse('', status=ROOT_CODE)
 # Database
 # https://docs.djangoproject.com/en/1.11/ref/settings/#databases
-
 
 DATABASES = {
     'default': {

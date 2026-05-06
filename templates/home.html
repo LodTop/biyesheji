@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
@@ -773,7 +773,12 @@
             color: white;
             text-decoration: none;
         }
-        
+
+        .btn-favorite-active {
+            background: linear-gradient(135deg, #f6d365 0%, #fda085 100%) !important;
+            box-shadow: 0 4px 15px rgba(246, 211, 101, 0.4) !important;
+        }
+
         .btn-crawl {
             background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
             border: none;
@@ -1238,6 +1243,10 @@
     <div class="user-info-bar">
         <span class="user-info-text">当前用户：</span>
         <span class="user-name">{{ userss || '加载中...' }}</span>
+        <a href="/favorite" class="logout-btn" style="text-decoration: none;">
+            <span class="icon-star-shape-favorite"></span>
+            我的收藏
+        </a>
         <button class="logout-btn" @click="logout">
             <span class="icon-close"></span>
             退出
@@ -1255,7 +1264,7 @@
                 <div class="nlp-header">
                     <div class="container-fluid">
                         <h1 class="nlp-title">
-                            <i class="icon-chart-line"></i> B站用户行为数据分析系统
+                            <i class="icon-chart-line"></i>用户行为数据分析系统
                         </h1>
                         <p class="nlp-subtitle">智能分析 · 数据挖掘 · 情感识别</p>
                     </div>
@@ -1277,7 +1286,7 @@
                                                 <button class="tab-switch-btn" :class="{ active: activeTab === 'videos' }" @click="switchTab('videos')">
                                                     <span class="icon-video mr-2"></span>
                                                     综合视频
-                                                    <span class="nlp-badge ml-2">B站综合视频榜单视频数据</span>
+                                                    <span class="nlp-badge ml-2">综合视频榜单视频数据</span>
                                                 </button>
                                             </div>
                                             <!-- 根据标签页显示不同的操作按钮 -->
@@ -1507,6 +1516,11 @@
                                                                                     <span class="icon-eye mr-1"></span>
                                                                                     查看弹幕
                                                                                 </button>
+                                                                                <button class="btn-analysis" @click="toggleFavorite(video)" :class="{ 'btn-favorite-active': isFavorited(video.aid) }">
+                                                                                    <span class="icon-star-shape-favorite mr-1"></span>
+                                                                                    <span v-if="isFavorited(video.aid)">已收藏</span>
+                                                                                    <span v-else>收藏</span>
+                                                                                </button>
                                                                                 <button class="btn-analysis" @click="analysis(video.cid)">
                                                                                     <span class="icon-chart-line mr-1"></span>
                                                                                     分析数据
@@ -1566,7 +1580,7 @@
                                                                 <span class="icon-video"></span>
                                                             </div>
                                                             <h5 class="text-light mb-2">暂无热门视频数据</h5>
-                                                            <p class="mb-4">点击"爬取综合热门"按钮获取B站热门视频数据</p>
+                                                            <p class="mb-4">点击"爬取综合热门"按钮获取热门视频数据</p>
                                                             <button class="popular-crawl-btn" data-toggle="modal" data-target="#popularModal">
                                                                 <span class="icon-fire"></span>
                                                                 开始爬取
@@ -1595,10 +1609,7 @@
 
                         </div>
                         <div class="col-md-6 col-lg-7 order-lg-last d-none d-md-block">
-                            <div class="nav nav-bold-style justify-content-end text-uppercase px-2">
-                                <a class="nav-link" href="#">Terms of use</a>
-                                <a class="nav-link" href="#">Privacy Policy</a>
-                            </div>
+
                         </div>
                     </div>
                 </div>
@@ -1639,7 +1650,7 @@
                                 视频CID:
                             </label>
                             <input class="form-control" id="message-text" v-model="cid" 
-                                   placeholder="请输入B站视频的CID编号">
+                                   placeholder="请输入CID编号">
                         </div>
                         <div class="form-group" style="margin-top: 20px">
                             <div class="alert alert-info" style="background: rgba(102, 126, 234, 0.2); border: 1px solid rgba(102, 126, 234, 0.3); color: rgba(255, 255, 255, 0.9);">
@@ -1674,7 +1685,7 @@
                 <div class="modal-header">
                     <h5 class="modal-title" id="popularModalLabel">
                         <span class="icon-fire mr-2"></span>
-                        爬取B站综合热门视频
+                        爬取综合热门视频
                     </h5>
                     <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
@@ -1696,7 +1707,7 @@
                         <div class="form-group" style="margin-top: 20px">
                             <div class="alert alert-info" style="background: rgba(102, 126, 234, 0.2); border: 1px solid rgba(102, 126, 234, 0.3); color: rgba(255, 255, 255, 0.9);">
                                 <span class="icon-info-circle mr-2"></span>
-                                <strong>说明：</strong>此功能将自动爬取B站综合热门视频数据，包括封面、标题、CID、播放数、弹幕数等完整信息。
+                                <strong>说明：</strong>此功能将自动爬取综合热门视频数据，包括封面、标题、CID、播放数、弹幕数等完整信息。
                             </div>
                         </div>
                     </form>
@@ -1867,6 +1878,8 @@
             progressType: '', // 进度类型：'danmaku' 或 'popular'
             // 搜索相关
             searchKeyword: '', // 搜索关键词
+            // 收藏相关
+            favoritedAids: [], // 用户已收藏的视频AID列表
         },
         computed: {
             // 过滤任务列表
@@ -1943,11 +1956,12 @@
             this.userss = sessionStorage.getItem("username");
             if (this.userss == null) {
                 alert("抱歉，您还未登录");
-                window.location.href = "http://127.0.0.1:8000/login/"
+                window.location.href = "/login/"
             }
 
             this.get_list()
             this.get_popular_videos()
+            this.loadFavorites()
 
         },
         methods: {
@@ -2359,7 +2373,7 @@
             logout() {
                 if (confirm('确定要退出登录吗？')) {
                     sessionStorage.removeItem("username");
-                    window.location.href = "http://127.0.0.1:8000/login/"
+                    window.location.href = "/login/"
                 }
             },
 
@@ -2386,6 +2400,56 @@
                 } else if (this.activeTab === 'videos') {
                     this.videoCurrentPage = 1;
                 }
+            },
+
+            // 加载用户收藏列表
+            loadFavorites() {
+                axios.post('/api/video_favorite', {
+                    action: 'list',
+                    page: 1,
+                    page_size: 100
+                }).then(response => {
+                    if (response.data.code === 200) {
+                        this.favoritedAids = (response.data.data.list || []).map(item => item.aid);
+                    }
+                }).catch(() => {
+                    console.log("加载收藏列表失败");
+                });
+            },
+
+            // 检查视频是否已收藏
+            isFavorited(aid) {
+                return this.favoritedAids.includes(aid);
+            },
+
+            // 切换收藏状态
+            toggleFavorite(video) {
+                if (!video.aid) {
+                    alert("视频信息不完整");
+                    return;
+                }
+
+                const action = this.isFavorited(video.aid) ? 'remove' : 'add';
+
+                axios.post('/api/video_favorite', {
+                    action: action,
+                    aid: video.aid
+                }).then(response => {
+                    if (response.data.code === 200) {
+                        if (action === 'add') {
+                            this.favoritedAids.push(video.aid);
+                        } else {
+                            const index = this.favoritedAids.indexOf(video.aid);
+                            if (index > -1) {
+                                this.favoritedAids.splice(index, 1);
+                            }
+                        }
+                    } else {
+                        alert(response.data.message || "操作失败");
+                    }
+                }).catch(() => {
+                    alert("请求异常");
+                });
             }
 
         },

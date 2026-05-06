@@ -27,16 +27,15 @@ Including another URLconf
 from django.conf.urls import url
 from django.contrib import admin
 
-from api import register, login, text_touch, text_list, analysis, text_delete, popular_crawl, popular_video_list, text_detail, video_analysis
-from page import login_page, register_page, home_page, res_page, data_page
+from api import register, login, text_touch, text_list, analysis, text_delete, popular_crawl, popular_video_list, text_detail, video_analysis, ai_analysis, video_favorite, video_compare
+from page import login_page, register_page, home_page, res_page, data_page, favorite_page
 from . import settings
 from django.views.static import serve
-from django.shortcuts import redirect
+from django.views.generic import RedirectView 
 
 
 urlpatterns = [
-    url(r'^$', lambda request: redirect('/login')),
-
+    url(r'^$', RedirectView.as_view(url='/login', permanent=False)),
     url(r'admin/', admin.site.urls),
 
     # 注册接口
@@ -60,6 +59,12 @@ urlpatterns = [
 
     url('api/video_analysis', video_analysis.VideoAnalysis.as_view()),
 
+    url('api/ai_analysis', ai_analysis.AiAnalysis.as_view()),
+
+    url('api/video_favorite', video_favorite.VideoFavorite.as_view()),
+
+    url('api/video_compare', video_compare.VideoCompare.as_view()),
+
     # 登录
     url(r'login', login_page.LoginPage.as_view()),
     # 注册
@@ -70,6 +75,8 @@ urlpatterns = [
     url(r'res', res_page.ResPage.as_view()),
 
     url(r'data', data_page.DataPage.as_view()),
+
+    url(r'favorite', favorite_page.FavoritePage.as_view()),
 
     url(r'^media/(?P<path>.*)', serve, {"document_root": settings.MEDIA_ROOT}),
 

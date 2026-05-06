@@ -78,4 +78,21 @@ class PopularVideo(models.Model):
         ordering = ['-id']
 
 
+class VideoFavorite(models.Model):
+    """用户收藏视频"""
+    user = models.ForeignKey(UserInfo, on_delete=models.CASCADE, verbose_name="用户")
+    video = models.ForeignKey(PopularVideo, on_delete=models.CASCADE, verbose_name="视频")
+    create_time = models.DateTimeField(auto_now=True, verbose_name="收藏时间")
+
+    def __str__(self):
+        return f"{self.user.username} 收藏了 {self.video.title}"
+
+    class Meta:
+        verbose_name = "收藏视频"
+        verbose_name_plural = verbose_name
+        db_table = 'VideoFavorite'
+        ordering = ['-create_time']
+        unique_together = ('user', 'video')
+
+
 
