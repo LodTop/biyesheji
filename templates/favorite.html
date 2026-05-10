@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>我的收藏</title>
+    <link href="/static/assets/css/fonts/fontawesome/all.min.css" rel="stylesheet">
+    <link href="/static/assets/css/main.css" rel="stylesheet">
+    <script src="https://cdn.staticfile.org/vue/2.2.2/vue.min.js"></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0a0e27;
+            color: #fff;
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            min-height: 100vh;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 25px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.08) 0%, rgba(102, 126, 234, 0.08) 100%);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+        .header h1 {
+            background: linear-gradient(90deg, #00d4ff, #667eea);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 28px;
+            font-weight: 700;
+        }
+        .header-actions { display: flex; gap: 10px; }
+        .btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #00d4ff 0%, #667eea 100%);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 212, 255, 0.5);
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        }
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.5);
+        }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        .video-card {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.04) 0%, rgba(102, 126, 234, 0.04) 100%);
+            border: 2px solid rgba(0, 212, 255, 0.15);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .video-card:hover {
+            border-color: rgba(0, 212, 255, 0.4);
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 212, 255, 0.2);
+        }
+        .video-card.selected {
+            border-color: #10b981;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.06) 0%, rgba(52, 211, 153, 0.06) 100%);
+        }
+        .video-pic {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            cursor: pointer;
+            border-bottom: 2px solid rgba(0, 212, 255, 0.1);
+        }
+        .video-info { padding: 15px; }
+        .video-title {
+            font-size: 15px;
+            color: #e2e8f0;
+            margin-bottom: 10px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-weight: 600;
+        }
+        .video-meta {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 10px;
+        }
+        .video-stats {
+            display: flex;
+            gap: 15px;
+            font-size: 12px;
+            color: #7dd3fc;
+        }
+        .select-checkbox {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            width: 28px;
+            height: 28px;
+            background: rgba(0,0,0,0.7);
+            border: 2px solid #00d4ff;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        .select-checkbox.checked {
+            background: #10b981;
+            border-color: #10b981;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
+        }
+        .select-checkbox i { color: #fff; font-size: 16px; }
+        .video-card { position: relative; }
+        .action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 25px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.06) 0%, rgba(102, 126, 234, 0.06) 100%);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 10px;
+            position: sticky;
+            bottom: 20px;
+        }
+        .selection-info {
+            color: #7dd3fc;
+            font-size: 15px;
+            font-weight: 600;
+        }
+        .loading {
+            text-align: center;
+            padding: 80px;
+            color: #00d4ff;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        .empty { text-align: center; padding: 80px; color: #94a3b8; }
+        .empty p { margin-bottom: 25px; font-size: 17px; }
+        .compare-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 30px;
+        }
+        .compare-container {
+            max-width: 1100px;
+            margin: 20px auto;
+            background: linear-gradient(135deg, #0f1535 0%, #1a1a3e 100%);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 15px;
+            box-shadow: 0 10px 50px rgba(0, 212, 255, 0.2);
+        }
+        .compare-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.05) 0%, rgba(102, 126, 234, 0.05) 100%);
+        }
+        .compare-header h2 {
+            background: linear-gradient(90deg, #00d4ff, #667eea);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 26px;
+            font-weight: 700;
+        }
+        .compare-body { padding: 30px; }
+        .compare-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .compare-table th, .compare-table td {
+            padding: 14px 12px;
+            text-align: center;
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            font-weight: 600;
+        }
+        .compare-table th {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.15) 0%, rgba(102, 126, 234, 0.15) 100%);
+            color: #00d4ff;
+            font-size: 16px;
+        }
+        .compare-table tr:hover {
+            background: rgba(0, 212, 255, 0.08);
+        }
+        .winner {
+            color: #00d4ff;
+            font-weight: 700;
+            font-size: 17px;
+            background: rgba(0, 212, 255, 0.12);
+            border-radius: 4px;
+        }
+        .rate-row {
+            background: rgba(16, 185, 129, 0.05);
+        }
+        .rankings { margin-top: 30px; }
+        .rankings h3 {
+            background: linear-gradient(90deg, #00d4ff, #667eea);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+        .rank-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 20px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.06) 0%, rgba(102, 126, 234, 0.06) 100%);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 10px;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+        }
+        .rank-item:hover {
+            border-color: rgba(0, 212, 255, 0.4);
+            transform: translateX(5px);
+        }
+        .rank-badge {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #ffd700 0%, #f6d365 100%);
+            color: #0a0e27;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            margin-right: 18px;
+            font-size: 18px;
+            box-shadow: 0 3px 10px rgba(255, 215, 0, 0.3);
+        }
+        .back-link {
+            color: #00d4ff;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+            color: #667eea;
+        }
+        .section-title {
+            color: #667eea;
+            font-size: 18px;
+            font-weight: 700;
+            margin: 25px 0 15px 0;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(102, 126, 234, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="container">
+            <div class="header">
+                <div>
+                    <h1>我的收藏</h1>
+                    <a href="/home" class="back-link">← 返回首页</a>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary" @click="openAddModal">
+                        ➕ 添加视频
+                    </button>
+                    <button class="btn btn-success" @click="refreshList">刷新列表</button>
+                </div>
+            </div>
+
+            <div v-if="loading" class="loading">加载中...</div>
+            <div v-else-if="favoriteList.length === 0" class="empty">
+                <p>暂无收藏视频</p>
+                <a href="/home" class="btn btn-primary">去首页看看</a>
+            </div>
+            <div v-else>
+                <div class="video-grid">
+                    <div v-for="video in favoriteList" :key="video.aid"
+                         class="video-card"
+                         :class="{ selected: selectedAids.includes(video.aid) }">
+                        <div class="select-checkbox"
+                             :class="{ checked: selectedAids.includes(video.aid) }"
+                             @click="toggleSelect(video.aid)">
+                            <i v-if="selectedAids.includes(video.aid)" class="fas fa-check"></i>
+                        </div>
+                        <img :src="video.pic" class="video-pic" @click="toggleSelect(video.aid)">
+                        <div class="video-info">
+                            <div class="video-title" :title="video.title">{% verbatim %}{{ video.title }}{% endverbatim %}</div>
+                            <div class="video-meta">UP主: {% verbatim %}{{ video.owner_name }}{% endverbatim %}</div>
+                            <div class="video-stats">
+                                <span>📺 {% verbatim %}{{ formatNumber(video.view) }}{% endverbatim %}</span>
+                                <span>❤️ {% verbatim %}{{ formatNumber(video.like) }}{% endverbatim %}</span>
+                                <span>💬 {% verbatim %}{{ formatNumber(video.danmaku) }}{% endverbatim %}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-bar">
+                    <div class="selection-info">
+                        📌 已选择 <strong>{% verbatim %}{{ selectedAids.length }}{% endverbatim %}</strong> 个视频 (最多选5个)
+                    </div>
+                    <div style="display: flex; gap: 12px;">
+                        <button class="btn btn-danger" @click="removeSelected" :disabled="selectedAids.length === 0">
+                            取消收藏
+                        </button>
+                        <button class="btn btn-success" @click="startCompare" :disabled="selectedAids.length < 2">
+                             对比分析
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 添加视频模态框 -->
+        <div v-if="showAddModal" class="compare-modal">
+            <div class="compare-container" style="max-width: 500px;">
+                <div class="compare-header">
+                    <h2>➕ 添加视频到收藏</h2>
+                    <button class="btn btn-danger" @click="closeAddModal">关闭</button>
+                </div>
+                <div class="compare-body">
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; margin-bottom: 8px; color: #7dd3fc; font-weight: 600;">
+                            自定义名称 (选填)
+                        </label>
+                        <input type="text"
+                               v-model="addForm.name"
+                               placeholder="例如：原神3.0攻略"
+                               style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid rgba(0, 212, 255, 0.3); background: rgba(0, 0, 0, 0.3); color: #fff; font-size: 15px;">
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; margin-bottom: 8px; color: #7dd3fc; font-weight: 600;">
+                            视频BV号 <span style="color: #ef4444;">*</span>
+                        </label>
+                        <input type="text"
+                               v-model="addForm.bvid"
+                               placeholder="例如：BV1xx411c7XZ"
+                               style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid rgba(0, 212, 255, 0.3); background: rgba(0, 0, 0, 0.3); color: #fff; font-size: 15px;">
+                        <small style="color: #94a3b8; margin-top: 5px; display: block;">
+                            💡 BV号获取方法：视频播放页面URL中的 "BV" 开头的字符串
+                        </small>
+                    </div>
+                    <div v-if="addForm.loading" style="text-align: center; padding: 20px; color: #00d4ff;">
+                        正在获取视频信息...
+                    </div>
+                    <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                        <button class="btn btn-secondary" @click="closeAddModal" style="padding: 10px 24px; background: rgba(255,255,255,0.1); border: none; border-radius: 8px; color: #fff; cursor: pointer;">
+                            取消
+                        </button>
+                        <button class="btn btn-primary" @click="addCustomVideo" :disabled="!addForm.bvid || addForm.loading" style="padding: 10px 24px;">
+                            添加
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div v-if="showCompareModal" class="compare-modal" @click.self="closeCompareModal">
+            <div class="compare-container">
+                <div class="compare-header">
+                    <h2> 视频对比分析</h2>
+                    <button class="btn btn-danger" @click="closeCompareModal">关闭</button>
+                </div>
+                <div class="compare-body" v-if="compareResult">
+                    <div class="section-title"> 基础数据</div>
+                    <table class="compare-table">
+                        <thead>
+                            <tr>
+                                <th>指标</th>
+                                <th v-for="v in compareResult.videos" :key="v.aid">
+                                    {% verbatim %}{{ truncateTitle(v.title) }}{% endverbatim %}
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>播放量</td>
+                                <td v-for="v in compareResult.videos" :key="v.aid"
+                                    :class="{ winner: v.aid === compareResult.rankings.best_view.aid }">
+                                    {% verbatim %}{{ formatNumber(v.view) }}{% endverbatim %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>点赞数</td>
+                                <td v-for="v in compareResult.videos" :key="v.aid"
+                                    :class="{ winner: v.aid === compareResult.rankings.best_like.aid }">
+                                    {% verbatim %}{{ formatNumber(v.like) }}{% endverbatim %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>弹幕数</td>
+                                <td v-for="v in compareResult.videos" :key="v.aid"
+                                    :class="{ winner: v.aid === compareResult.rankings.best_danmaku.aid }">
+                                    {% verbatim %}{{ formatNumber(v.danmaku) }}{% endverbatim %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>评论数</td>
+                                <td v-for="v in compareResult.videos" :key="v.aid"
+                                    :class="{ winner: v.aid === compareResult.rankings.best_reply.aid }">
+                                    {% verbatim %}{{ formatNumber(v.reply) }}{% endverbatim %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>收藏数</td>
+                                <td v-for="v in compareResult.videos" :key="v.aid"
+                                    :class="{ winner: v.aid === compareResult.rankings.best_favorite.aid }">
+                                    {% verbatim %}{{ formatNumber(v.favorite) }}{% endverbatim %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>投币数</td>
+                                <td v-for="v in compareResult.videos" :key="v.aid"
+                                    :class="{ winner: v.aid === compareResult.rankings.best_coin.aid }">
+                                    {% verbatim %}{{ formatNumber(v.coin) }}{% endverbatim %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>分享数</td>
+                                <td v-for="v in compareResult.videos" :key="v.aid"
+                                    :class="{ winner: v.aid === compareResult.rankings.best_share.aid }">
+                                    {% verbatim %}{{ formatNumber(v.share) }}{% endverbatim %}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="section-title"> 互动率分析</div>
+                    <table class="compare-table">
+                        <thead>
+                            <tr>
+                                <th>指标</th>
+                                <th v-for="v in compareResult.videos" :key="v.aid">
+                                    {% verbatim %}{{ truncateTitle(v.title) }}{% endverbatim %}
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="rate-row">
+                            <tr>
+                                <td>点赞率</td>
+                                <td v-for="v in compareResult.videos" :key="v.aid"
+                                    :class="{ winner: v.aid === compareResult.rankings.best_like_rate.aid }">
+                                    {% verbatim %}{{ v.like_rate }}%{% endverbatim %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>弹幕率</td>
+                                <td v-for="v in compareResult.videos" :key="v.aid"
+                                    :class="{ winner: v.aid === compareResult.rankings.best_danmaku_rate.aid }">
+                                    {% verbatim %}{{ v.danmaku_rate }}%{% endverbatim %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>评论率</td>
+                                <td v-for="v in compareResult.videos" :key="v.aid"
+                                    :class="{ winner: v.aid === compareResult.rankings.best_reply_rate.aid }">
+                                    {% verbatim %}{{ v.reply_rate }}%{% endverbatim %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>收藏率</td>
+                                <td v-for="v in compareResult.videos" :key="v.aid"
+                                    :class="{ winner: v.aid === compareResult.rankings.best_favorite_rate.aid }">
+                                    {% verbatim %}{{ v.favorite_rate }}%{% endverbatim %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>投币率</td>
+                                <td v-for="v in compareResult.videos" :key="v.aid"
+                                    :class="{ winner: v.aid === compareResult.rankings.best_coin_rate.aid }">
+                                    {% verbatim %}{{ v.coin_rate }}%{% endverbatim %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>分享率</td>
+                                <td v-for="v in compareResult.videos" :key="v.aid"
+                                    :class="{ winner: v.aid === compareResult.rankings.best_share_rate.aid }">
+                                    {% verbatim %}{{ v.share_rate }}%{% endverbatim %}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+                <div v-else class="loading">加载对比数据...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var vm = new Vue({
+            el: '#app',
+            data: {
+                loading: true,
+                favoriteList: [],
+                selectedAids: [],
+                showCompareModal: false,
+                compareResult: null,
+                showAddModal: false,
+                addForm: {
+                    name: '',
+                    bvid: '',
+                    loading: false
+                }
+            },
+            created() {
+                var username = sessionStorage.getItem("username");
+                if (username == null) {
+                    alert("请先登录");
+                    window.location.href = "/login";
+                    return;
+                }
+                this.loadFavorites();
+            },
+            methods: {
+                loadFavorites() {
+                    this.loading = true;
+                    axios.post('/api/video_favorite', {
+                        action: 'list',
+                        page: 1,
+                        page_size: 100
+                    }).then(response => {
+                        if (response.data.code === 200) {
+                            this.favoriteList = response.data.data.list || [];
+                        } else {
+                            alert(response.data.message || "加载失败");
+                        }
+                        this.loading = false;
+                    }).catch(() => {
+                        alert("加载失败");
+                        this.loading = false;
+                    });
+                },
+                refreshList() {
+                    this.selectedAids = [];
+                    this.loadFavorites();
+                },
+                openAddModal() {
+                    this.showAddModal = true;
+                    this.addForm.name = '';
+                    this.addForm.bvid = '';
+                    this.addForm.loading = false;
+                },
+                closeAddModal() {
+                    this.showAddModal = false;
+                    this.addForm.name = '';
+                    this.addForm.bvid = '';
+                    this.addForm.loading = false;
+                },
+                addCustomVideo() {
+                    if (!this.addForm.bvid) {
+                        alert("请输入视频BV号");
+                        return;
+                    }
+
+                    this.addForm.loading = true;
+
+                    axios.post('/api/video_favorite', {
+                        action: 'add_custom',
+                        name: this.addForm.name,
+                        bvid: this.addForm.bvid
+                    }).then(response => {
+                        this.addForm.loading = false;
+                        if (response.data.code === 200) {
+                            alert(response.data.message || "添加成功");
+                            this.closeAddModal();
+                            this.loadFavorites();
+                        } else {
+                            alert(response.data.message || "添加失败");
+                        }
+                    }).catch(() => {
+                        this.addForm.loading = false;
+                        alert("请求失败，请重试");
+                    });
+                },
+                toggleSelect(aid) {
+                    var index = this.selectedAids.indexOf(aid);
+                    if (index > -1) {
+                        this.selectedAids.splice(index, 1);
+                    } else {
+                        if (this.selectedAids.length >= 5) {
+                            alert("最多只能选择5个视频");
+                            return;
+                        }
+                        this.selectedAids.push(aid);
+                    }
+                },
+                removeSelected() {
+                    if (this.selectedAids.length === 0) return;
+                    if (!confirm("确定要取消收藏选中的 " + this.selectedAids.length + " 个视频吗？")) return;
+
+                    var promises = this.selectedAids.map(aid => {
+                        return axios.post('/api/video_favorite', {
+                            action: 'remove',
+                            aid: aid
+                        });
+                    });
+
+                    Promise.all(promises).then(() => {
+                        alert("已取消收藏");
+                        this.selectedAids = [];
+                        this.loadFavorites();
+                    }).catch(() => {
+                        alert("操作失败");
+                    });
+                },
+                startCompare() {
+                    if (this.selectedAids.length < 2) return;
+                    this.showCompareModal = true;
+                    this.compareResult = null;
+
+                    axios.post('/api/video_compare', {
+                        aids: this.selectedAids
+                    }).then(response => {
+                        if (response.data.code === 200) {
+                            this.compareResult = response.data.data;
+                        } else {
+                            alert(response.data.message || "对比失败");
+                            this.closeCompareModal();
+                        }
+                    }).catch(() => {
+                        alert("对比请求失败");
+                        this.closeCompareModal();
+                    });
+                },
+                closeCompareModal() {
+                    this.showCompareModal = false;
+                    this.compareResult = null;
+                },
+                formatNumber(num) {
+                    if (!num) return '0';
+                    if (num >= 100000000) return (num / 100000000).toFixed(1) + '亿';
+                    if (num >= 10000) return (num / 10000).toFixed(1) + '万';
+                    return num.toString();
+                },
+                truncateTitle(title) {
+                    if (!title) return '';
+                    return title.length > 15 ? title.substring(0, 15) + '...' : title;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

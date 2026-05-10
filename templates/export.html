@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>数据导出</title>
+
+    <link href="/static/assets/css/fonts/fontawesome/all.min.css" rel="stylesheet">
+    <link href="/static/assets/css/fonts/beid.css" rel="stylesheet">
+    <link href="/static/assets/css/main.css" rel="stylesheet">
+    <link href="/static/assets/css/styles.css" rel="stylesheet">
+
+    <link rel="apple-touch-icon" href="/static/assets/img/apple-touch-icon.png">
+    <link rel="icon" href="/static/assets/img/favicon.png">
+
+    <link href="/static/assets/fonts/inter/inter.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i,800,800i" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #010015 0%, #1a1a2e 100%);
+            min-height: 100vh;
+        }
+
+        .export-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .export-header {
+            text-align: center;
+            padding: 2rem 0;
+        }
+
+        .export-header h1 {
+            color: #ffffff;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .export-header p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .export-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .export-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(102, 126, 234, 0.5);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .export-card-title {
+            color: #ffffff;
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .export-card-title .icon {
+            font-size: 1.5rem;
+            color: #667eea;
+        }
+
+        .export-card-desc {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .export-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-export {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            color: white;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            text-decoration: none;
+        }
+
+        .btn-export:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+            color: white;
+            text-decoration: none;
+        }
+
+        .btn-export:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-export-green {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            box-shadow: 0 4px 15px rgba(17, 153, 142, 0.3);
+        }
+
+        .btn-export-green:hover {
+            box-shadow: 0 6px 20px rgba(17, 153, 142, 0.5);
+        }
+
+        .btn-export-orange {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            box-shadow: 0 4px 15px rgba(245, 87, 108, 0.3);
+        }
+
+        .btn-export-orange:hover {
+            box-shadow: 0 6px 20px rgba(245, 87, 108, 0.5);
+        }
+
+        .btn-back {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.9);
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-back:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.4);
+            color: white;
+            text-decoration: none;
+        }
+
+        .stats-badge {
+            display: inline-block;
+            background: rgba(102, 126, 234, 0.2);
+            color: #667eea;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-left: 0.5rem;
+        }
+
+        .format-label {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .export-container {
+                padding: 1rem;
+            }
+
+            .export-card {
+                padding: 1.5rem;
+            }
+
+            .export-actions {
+                flex-direction: column;
+            }
+
+            .btn-export, .btn-back {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .export-header h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="export-container">
+            <div class="export-header">
+                <h1><span class="icon-download"></span> 数据导出中心</h1>
+                <p>选择需要导出的数据类型和格式，一键导出为CSV文件（可用Excel打开）</p>
+            </div>
+
+            <!-- 弹幕数据导出 -->
+            <div class="export-card">
+                <div class="export-card-title">
+                    <span class="icon icon-bubbles-2"></span>
+                    弹幕数据导出
+                    <span class="stats-badge">共 {% verbatim %}{{ danmakuCount }}{% endverbatim %} 条</span>
+                </div>
+                <div class="export-card-desc">
+                    导出系统中所有已爬取的弹幕数据，包含弹幕内容、弹幕时间、所属CID等信息。
+                    适用于文本分析、情感分析等研究场景。
+                </div>
+                <div class="export-actions">
+                    <a :href="'/api/data_export?type=danmaku&file_format=csv'" class="btn-export">
+                        <span class="icon-download"></span>
+                        导出为 CSV
+                    </a>
+                </div>
+            </div>
+
+            <!-- 热门视频数据导出 -->
+            <div class="export-card">
+                <div class="export-card-title">
+                    <span class="icon icon-video"></span>
+                    热门视频数据导出
+                    <span class="stats-badge">共 {% verbatim %}{{ videoCount }}{% endverbatim %} 条</span>
+                </div>
+                <div class="export-card-desc">
+                    导出系统中所有爬取的热门视频数据，包含播放量、点赞数、弹幕数、评论数、
+                    收藏数、投币数、分享数等完整统计信息。适用于数据分析、趋势研究等场景。
+                </div>
+                <div class="export-actions">
+                    <a :href="'/api/data_export?type=video&file_format=csv'" class="btn-export btn-export-green">
+                        <span class="icon-download"></span>
+                        导出为 CSV
+                    </a>
+                </div>
+            </div>
+
+            <!-- 返回按钮 -->
+            <div style="text-align: center; margin-top: 2rem;">
+                <a href="/home" class="btn-back">
+                    <span class="icon-arrow-left"></span>
+                    返回主页
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.staticfile.org/vue/2.2.2/vue.min.js"></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+    <script>
+        var vm = new Vue({
+            el: '#app',
+            data: {
+                danmakuCount: 0,
+                videoCount: 0,
+            },
+            created() {
+                this.loadStats();
+            },
+            methods: {
+                loadStats() {
+                    axios.get('/api/popular_video_list?page_size=1').then(response => {
+                        if (response.data.code === 200) {
+                            this.videoCount = response.data.total || 0;
+                        }
+                    }).catch(error => {
+                        console.log('获取视频统计失败:', error);
+                    });
+
+                    axios.get('/api/text_search', { params: { keyword: '' } }).then(response => {
+                        if (response.data.code === 200) {
+                            this.danmakuCount = response.data.total || 0;
+                        }
+                    }).catch(error => {
+                        console.log('获取弹幕统计失败:', error);
+                    });
+                }
+            }
+        });
+    </script>
+</body>
+</html>

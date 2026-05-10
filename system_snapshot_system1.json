@@ -1,0 +1,64 @@
+{
+  "system_name": "系统1",
+  "created_date": "2026-05-03",
+  "description": "抖音数据分析系统初始快照",
+  "project_type": "Django Web Application",
+  "main_components": {
+    "core_modules": [
+      "IntelligentHome - Django项目配置",
+      "api - API接口模块",
+      "database - 数据库模型",
+      "page - 页面视图",
+      "utils - 工具函数",
+      "hadoop - Hadoop数据分析"
+    ],
+    "key_files": [
+      "IntelligentHome/settings.py",
+      "IntelligentHome/urls.py",
+      "database/models.py",
+      "api/analysis.py",
+      "api/video_analysis.py",
+      "api/ai_analysis.py",
+      "page/home_page.py",
+      "page/res_page.py",
+      "templates/home.html",
+      "templates/res.html"
+    ],
+    "database_tables": [
+      "TextInfo",
+      "PopularVideo",
+      "User"
+    ]
+  },
+  "file_structure_snapshot": {
+    "root_files": [
+      "manage.py",
+      "db.sqlite3",
+      "deepseek.py",
+      "test.py",
+      "main.sql"
+    ],
+    "directories": [
+      "IntelligentHome/",
+      "api/",
+      "database/",
+      "page/",
+      "static/",
+      "templates/",
+      "utils/",
+      "hadoop/"
+    ]
+  },
+  "templates": {
+    "home": "templates/home.html",
+    "res": "templates/res.html",
+    "login": "templates/login.html",
+    "register": "templates/register.html"
+  },
+  "django_apps": [
+    "IntelligentHome",
+    "database",
+    "api",
+    "page"
+  ]
+}
